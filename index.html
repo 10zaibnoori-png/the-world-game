@@ -4,7 +4,8 @@
 .top{display:flex;justify-content:space-between;background:#13294d;padding:14px;border-radius:16px;font-weight:bold}
 .card{display:flex;justify-content:space-between;align-items:center;background:#13294d;margin:12px 0;padding:16px;border-radius:16px;font-size:20px}
 button{background:#1683ff;color:#fff;border:0;padding:12px 24px;border-radius:12px;font-size:17px}
-.owned{background:#18a957}.reject{background:#d93636}.reward{width:100%;background:#f5a623;margin:14px 0;padding:16px;font-size:19px;font-weight:bold}
+.owned{background:#18a957}.reject{background:#d93636}.edit{background:#f5a623;color:#000;padding:8px 12px;font-size:14px;margin-top:8px}
+.reward{width:100%;background:#f5a623;margin:14px 0;padding:16px;font-size:19px;font-weight:bold}
 #search{width:100%;box-sizing:border-box;padding:16px;border:0;border-radius:16px;font-size:18px}
 .bar{height:16px;background:#13294d;border-radius:20px;margin:12px 0;overflow:hidden}
 #fill{height:100%;background:#18a957;width:0}
@@ -29,11 +30,15 @@ button{background:#1683ff;color:#fff;border:0;padding:12px 24px;border-radius:12
 let page='home',answer=null,offer=null;
 let buyers=["Ahmed","Sara","Ali","Fatima","John","Emma","David","Aisha","Omar","Liam","Noah","Zain","Hira","Usman","Mia"];
 let data="pk:Pakistan,af:Afghanistan,al:Albania,dz:Algeria,ad:Andorra,ao:Angola,ag:Antigua and Barbuda,ar:Argentina,am:Armenia,au:Australia,at:Austria,az:Azerbaijan,bs:Bahamas,bh:Bahrain,bd:Bangladesh,bb:Barbados,by:Belarus,be:Belgium,bz:Belize,bj:Benin,bt:Bhutan,bo:Bolivia,ba:Bosnia,bw:Botswana,br:Brazil,bn:Brunei,bg:Bulgaria,bf:Burkina Faso,bi:Burundi,kh:Cambodia,cm:Cameroon,ca:Canada,cv:Cabo Verde,cf:Central African Republic,td:Chad,cl:Chile,cn:China,co:Colombia,km:Comoros,cg:Congo,cr:Costa Rica,ci:Ivory Coast,hr:Croatia,cu:Cuba,cy:Cyprus,cz:Czechia,dk:Denmark,dj:Djibouti,dm:Dominica,do:Dominican Republic,ec:Ecuador,eg:Egypt,sv:El Salvador,gq:Equatorial Guinea,er:Eritrea,ee:Estonia,sz:Eswatini,et:Ethiopia,fj:Fiji,fi:Finland,fr:France,ga:Gabon,gm:Gambia,ge:Georgia,de:Germany,gh:Ghana,gr:Greece,gd:Grenada,gt:Guatemala,gn:Guinea,gw:Guinea-Bissau,gy:Guyana,ht:Haiti,hn:Honduras,hu:Hungary,is:Iceland,in:India,id:Indonesia,ir:Iran,iq:Iraq,ie:Ireland,il:Israel,it:Italy,jm:Jamaica,jp:Japan,jo:Jordan,kz:Kazakhstan,ke:Kenya,ki:Kiribati,kw:Kuwait,kg:Kyrgyzstan,la:Laos,lv:Latvia,lb:Lebanon,ls:Lesotho,lr:Liberia,ly:Libya,li:Liechtenstein,lt:Lithuania,lu:Luxembourg,mg:Madagascar,mw:Malawi,my:Malaysia,mv:Maldives,ml:Mali,mt:Malta,mh:Marshall Islands,mr:Mauritania,mu:Mauritius,mx:Mexico,fm:Micronesia,md:Moldova,mc:Monaco,mn:Mongolia,me:Montenegro,ma:Morocco,mz:Mozambique,mm:Myanmar,na:Namibia,nr:Nauru,np:Nepal,nl:Netherlands,nz:New Zealand,ni:Nicaragua,ne:Niger,ng:Nigeria,kp:North Korea,mk:North Macedonia,no:Norway,om:Oman,pw:Palau,ps:Palestine,pa:Panama,pg:Papua New Guinea,py:Paraguay,pe:Peru,ph:Philippines,pl:Poland,pt:Portugal,qa:Qatar,ro:Romania,ru:Russia,rw:Rwanda,kn:Saint Kitts,lc:Saint Lucia,vc:Saint Vincent,ws:Samoa,sm:San Marino,st:Sao Tome,sa:Saudi Arabia,sn:Senegal,rs:Serbia,sc:Seychelles,sl:Sierra Leone,sg:Singapore,sk:Slovakia,si:Slovenia,sb:Solomon Islands,so:Somalia,za:South Africa,kr:South Korea,ss:South Sudan,es:Spain,lk:Sri Lanka,sd:Sudan,sr:Suriname,se:Sweden,ch:Switzerland,sy:Syria,tw:Taiwan,tj:Tajikistan,tz:Tanzania,th:Thailand,tl:Timor-Leste,tg:Togo,to:Tonga,tt:Trinidad,tn:Tunisia,tr:Turkey,tm:Turkmenistan,tv:Tuvalu,ug:Uganda,ua:Ukraine,ae:UAE,gb:UK,us:USA,uy:Uruguay,uz:Uzbekistan,vu:Vanuatu,va:Vatican City,ve:Venezuela,vn:Vietnam,ye:Yemen,zm:Zambia,zw:Zimbabwe";
-let countries=data.split(",").map((s,i)=>{let p=s.split(":");let price=p[1]=="Pakistan"?0:2500+((i*733)%12500);return[p[0],p[1],price]});
+let prices=JSON.parse(localStorage.prices||"{}");
+let countries=data.split(",").map((s,i)=>{let p=s.split(":");let price=p[1]=="Pakistan"?0:(prices[p[1]]||2500+((i*733)%12500));return[p[0],p[1],price]});
 let money=+localStorage.money||0,sold=JSON.parse(localStorage.sold||"[]");
 let moneyEl=document.getElementById("money"),my=document.getElementById("my"),list=document.getElementById("list"),search=document.getElementById("search"),title=document.getElementById("title"),fill=document.getElementById("fill");
 function go(p){page=p;if(p=='quiz')newQuiz();if(p=='offers'&&!offer)newOffer();show()}
-function save(){localStorage.money=money;localStorage.sold=JSON.stringify(sold)}
+function save(){localStorage.money=money;localStorage.sold=JSON.stringify(sold);localStorage.prices=JSON.stringify(prices)}
+function editPrice(i){let v=prompt("Set starting price for "+countries[i][1]+" in dollars",countries[i][2]);
+if(v===null)return;v=parseInt(v);if(!v||v<1)return alert("Please write a correct price, like 50000");
+countries[i][2]=v;prices[countries[i][1]]=v;offer=null;save();show();alert(countries[i][1]+" starting price is now $"+v)}
 function newOffer(){let avail=countries.map((c,i)=>i).filter(i=>countries[i][1]!="Pakistan"&&!sold.includes(i));
 if(!avail.length){offer=null;return}
 let i=avail[Math.floor(Math.random()*avail.length)];
@@ -57,6 +62,6 @@ if(page=='rank'){list.innerHTML=`<div class="card"><div>👑 Owner<br><small>${s
 let q=search.value.toLowerCase();
 let items=countries.map((c,i)=>({c,i})).filter(x=>x.c[1].toLowerCase().includes(q));
 if(page=='world')items=items.filter(x=>x.c[1]=='Pakistan'||sold.includes(x.i));
-list.innerHTML=items.slice(0,80).map(({c,i})=>`<div class="card"><div style="display:flex;gap:14px;align-items:center"><img src="https://flagcdn.com/w80/${c[0]}.png" style="width:64px;border-radius:8px"><div>${c[1]}<br><small>${c[1]=='Pakistan'?'Our Home':'Starting Price: $'+c[2]}</small></div></div><button class="${c[1]=='Pakistan'||sold.includes(i)?'owned':''}">${c[1]=='Pakistan'?'Not for Sale':sold.includes(i)?'Sold ✅':'Available'}</button></div>`).join("")||"<p>No country found.</p>"}
+list.innerHTML=items.slice(0,80).map(({c,i})=>`<div class="card"><div style="display:flex;gap:14px;align-items:center"><img src="https://flagcdn.com/w80/${c[0]}.png" style="width:64px;border-radius:8px"><div>${c[1]}<br><small>${c[1]=='Pakistan'?'Our Home':'Starting Price: $'+c[2]}</small>${c[1]!='Pakistan'?`<br><button class="edit" onclick="editPrice(${i})">✏️ Edit Price</button>`:''}</div></div><button class="${c[1]=='Pakistan'||sold.includes(i)?'owned':''}">${c[1]=='Pakistan'?'Not for Sale':sold.includes(i)?'Sold ✅':'Available'}</button></div>`).join("")||"<p>No country found.</p>"}
 show();
 </script></body></html>
