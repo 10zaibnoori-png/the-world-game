@@ -31,18 +31,18 @@ function save(){localStorage.coins=coins;localStorage.owned=JSON.stringify(owned
 function newQuiz(){answer=countries[Math.floor(Math.random()*countries.length)];
 let opts=[answer];while(opts.length<4){let c=countries[Math.floor(Math.random()*countries.length)];if(!opts.includes(c))opts.push(c)}
 opts.sort(()=>Math.random()-.5);answer.opts=opts}
-function pick(name){if(name==answer[1]){coins+=500;alert("Sahi jawab 🎉 +500 Coins")}else alert("Galat ❌ Ye "+answer[1]+" tha");save();newQuiz();show()}
+function pick(name){if(name==answer[1]){coins+=500;alert("Correct 🎉 +500 Coins")}else alert("Wrong ❌ That was "+answer[1]);save();newQuiz();show()}
 function show(){coinsEl.textContent=coins;my.textContent=owned.length;level.textContent=1+Math.floor(owned.length/5);fill.style.width=(owned.length/33*100)+'%';
 title.textContent=page=='world'?'🌍 My World '+owned.length+' of 33':page=='rank'?'🏆 My Rank':page=='quiz'?'🎮 Flag Quiz - Win 500':'🌍 The World Game';
 search.style.display=(page=='home'||page=='world')?'block':'none';
 ['home','world','quiz','rank'].forEach(p=>document.getElementById('n-'+p).className=p==page?'active':'');
-if(page=='quiz'){if(!answer)newQuiz();list.innerHTML=`<div class="quiz"><h3>Ye kis country ka flag hai?</h3><img src="https://flagcdn.com/w320/${answer[0]}.png">${answer.opts.map(c=>`<button class="ans" onclick="pick('${c[1]}')">${c[1]}</button>`).join("")}</div>`;return}
-if(page=='rank'){list.innerHTML=`<div class="card"><div>⭐ Level ${1+Math.floor(owned.length/5)}<br><small>${owned.length} country, ${Math.round(owned.length/33*100)}% world complete</small></div><button class="owned">🏆</button></div>`;return}
+if(page=='quiz'){if(!answer)newQuiz();list.innerHTML=`<div class="quiz"><h3>Which country flag is this?</h3><img src="https://flagcdn.com/w320/${answer[0]}.png">${answer.opts.map(c=>`<button class="ans" onclick="pick('${c[1]}')">${c[1]}</button>`).join("")}</div>`;return}
+if(page=='rank'){list.innerHTML=`<div class="card"><div>⭐ Level ${1+Math.floor(owned.length/5)}<br><small>${owned.length} countries owned, ${Math.round(owned.length/33*100)}% of the world complete</small></div><button class="owned">🏆</button></div>`;return}
 let q=search.value.toLowerCase();
 let items=countries.map((c,i)=>({c,i})).filter(x=>x.c[1].toLowerCase().includes(q));
 if(page=='world')items=items.filter(x=>x.c[1]=='Pakistan'||owned.includes(x.i));
-list.innerHTML=items.map(({c,i})=>`<div class="card"><div style="display:flex;gap:14px;align-items:center"><img src="https://flagcdn.com/w80/${c[0]}.png" style="width:64px;border-radius:8px"><div>${c[1]}<br><small>${c[1]=='Pakistan'?'Our Home':'🪙 '+c[2]}</small></div></div><button class="${c[1]=='Pakistan'||owned.includes(i)?'owned':''}" onclick="buy(${i})">${c[1]=='Pakistan'?'Not for Sale':owned.includes(i)?'Owned ✅':'Buy'}</button></div>`).join("")||"<p>Abhi koi country nahi khareeda.</p>"}
-function buy(i){if(countries[i][1]=='Pakistan')return alert('Pakistan Not for Sale');if(owned.includes(i))return;if(coins<countries[i][2])return alert("Not enough coins, Quiz khelo");coins-=countries[i][2];owned.push(i);save();show();alert(countries[i][1]+" khareed liya 🎉")}
-function reward(){let today=new Date().toDateString();if(localStorage.reward==today)return alert("Kal phir milega");localStorage.reward=today;coins+=2000;save();show();alert("+2000 Coins")}
+list.innerHTML=items.map(({c,i})=>`<div class="card"><div style="display:flex;gap:14px;align-items:center"><img src="https://flagcdn.com/w80/${c[0]}.png" style="width:64px;border-radius:8px"><div>${c[1]}<br><small>${c[1]=='Pakistan'?'Our Home':'🪙 '+c[2]}</small></div></div><button class="${c[1]=='Pakistan'||owned.includes(i)?'owned':''}" onclick="buy(${i})">${c[1]=='Pakistan'?'Not for Sale':owned.includes(i)?'Owned ✅':'Buy'}</button></div>`).join("")||"<p>You do not own any country yet. Buy one from Home.</p>"}
+function buy(i){if(countries[i][1]=='Pakistan')return alert('Pakistan is Not for Sale');if(owned.includes(i))return;if(coins<countries[i][2])return alert("Not enough coins. Play the Quiz to earn more.");coins-=countries[i][2];owned.push(i);save();show();alert("You bought "+countries[i][1]+" 🎉")}
+function reward(){let today=new Date().toDateString();if(localStorage.reward==today)return alert("Come back tomorrow for your next reward");localStorage.reward=today;coins+=2000;save();show();alert("+2000 Coins")}
 show();
 </script></body></html>
