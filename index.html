@@ -4,17 +4,22 @@
 .top{display:flex;justify-content:space-between;background:#13294d;padding:14px;border-radius:16px;font-weight:bold}
 .card{display:flex;justify-content:space-between;align-items:center;background:#13294d;margin:12px 0;padding:16px;border-radius:16px;font-size:20px}
 button{background:#1683ff;color:#fff;border:0;padding:12px 24px;border-radius:12px;font-size:17px}
-.owned{background:#18a957}.nav{position:fixed;left:0;right:0;bottom:0;background:#0d1d3a;display:flex;justify-content:space-around;padding:14px}
+.owned{background:#18a957}.reward{width:100%;background:#f5a623;margin:14px 0;padding:16px;font-size:19px;font-weight:bold}
+.nav{position:fixed;left:0;right:0;bottom:0;background:#0d1d3a;display:flex;justify-content:space-around;padding:14px}
 </style></head><body>
 <h2>🌍 The World Game</h2>
 <div class="top"><span>🪙 <span id="coins"></span></span><span>⭐ Level 1</span><span>🌐 My: <span id="my"></span></span></div>
+<button class="reward" onclick="reward()">🎁 Daily Reward - Claim 2000 Coins</button>
 <div id="list"></div>
 <div class="nav"><span>🏠 Home</span><span>🌍 World</span><span>🏆 Rank</span><span>⚙️ Settings</span></div>
 <script>
-let countries=[["🇧🇷 Brazil",8800],["🇪🇬 Egypt",4500],["🇧🇩 Bangladesh",3800],["🇱🇰 Sri Lanka",3600],["🇵🇰 Pakistan",5000],["🇦🇪 UAE",7000]];
-let coins=+localStorage.coins||10000, owned=JSON.parse(localStorage.owned||"[]");
-function show(){document.getElementById("coins").textContent=coins;document.getElementById("my").textContent=owned.length;
-document.getElementById("list").innerHTML=countries.map((c,i)=>`<div class="card"><div>${c[0]}<br><small>🪙 ${c[1]}</small></div><button class="${owned.includes(i)?'owned':''}" onclick="buy(${i})">${owned.includes(i)?'Owned ✅':'Buy'}</button></div>`).join("")}
-function buy(i){if(owned.includes(i))return;if(coins<countries[i][1])return alert("Not enough coins ❌");coins-=countries[i][1];owned.push(i);localStorage.coins=coins;localStorage.owned=JSON.stringify(owned);show()}
+let countries=[["br","Brazil",8800],["eg","Egypt",4500],["bd","Bangladesh",3800],["lk","Sri Lanka",3600],["pk","Pakistan",5000],["ae","UAE",7000]];
+let coins=+localStorage.coins||10000,owned=JSON.parse(localStorage.owned||"[]");
+function save(){localStorage.coins=coins;localStorage.owned=JSON.stringify(owned)}
+function show(){coinsEl.textContent=coins;my.textContent=owned.length;
+list.innerHTML=countries.map((c,i)=>`<div class="card"><div style="display:flex;gap:14px;align-items:center"><img src="https://flagcdn.com/w80/${c[0]}.png" style="width:64px;border-radius:8px"><div>${c[1]}<br><small>🪙 ${c[2]}</small></div></div><button class="${owned.includes(i)?'owned':''}" onclick="buy(${i})">${owned.includes(i)?'Owned ✅':'Buy'}</button></div>`).join("")}
+let coinsEl=document.getElementById("coins"),my=document.getElementById("my"),list=document.getElementById("list");
+function buy(i){if(owned.includes(i))return;if(coins<countries[i][2])return alert("Not enough coins ❌");coins-=countries[i][2];owned.push(i);save();show()}
+function reward(){let today=new Date().toDateString();if(localStorage.reward==today)return alert("Kal phir milega 🎁");localStorage.reward=today;coins+=2000;save();show();alert("+2000 Coins 🎉")}
 show();
 </script></body></html>
