@@ -1,28 +1,48 @@
 <!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The World Game</title>
-<style>body{margin:0;font-family:Arial;background:#071126;color:#fff;padding:16px 16px 80px}
+<style>body{margin:0 auto;max-width:520px;font-family:Arial;background:#071126;color:#fff;padding:16px 16px 80px}
 .top{display:flex;justify-content:space-between;background:#13294d;padding:14px;border-radius:16px;font-weight:bold}
 .card{display:flex;justify-content:space-between;align-items:center;background:#13294d;margin:12px 0;padding:16px;border-radius:16px;font-size:20px}
 button{background:#1683ff;color:#fff;border:0;padding:12px 24px;border-radius:12px;font-size:17px}
 .owned{background:#18a957}.reward{width:100%;background:#f5a623;margin:14px 0;padding:16px;font-size:19px;font-weight:bold}
 #search{width:100%;box-sizing:border-box;padding:16px;border:0;border-radius:16px;font-size:18px}
+.bar{height:16px;background:#13294d;border-radius:20px;margin:12px 0;overflow:hidden}
+#fill{height:100%;background:#18a957;width:0}
 .nav{position:fixed;left:0;right:0;bottom:0;background:#0d1d3a;display:flex;justify-content:space-around;padding:14px}
+.nav span{cursor:pointer}.active{color:#35b6ff;font-weight:bold}
+.quiz{text-align:center;background:#13294d;padding:20px;border-radius:20px}
+.quiz img{width:240px;border-radius:16px}
+.ans{width:100%;margin:8px 0;padding:16px}
 </style></head><body>
-<h2>🌍 The World Game</h2>
+<h2 id="title">🌍 The World Game</h2>
 <div class="top"><span>🪙 <span id="coins"></span></span><span>⭐ Level <span id="level"></span></span><span>🌐 My: <span id="my"></span>/33</span></div>
+<div class="bar"><div id="fill"></div></div>
 <button class="reward" onclick="reward()">🎁 Daily Reward - Claim 2000 Coins</button>
 <input id="search" placeholder="🔍 Search country" oninput="show()">
 <div id="list"></div>
-<div class="nav"><span>🏠 Home</span><span>🌍 World</span><span>🏆 Rank</span><span>⚙️ Settings</span></div>
+<div class="nav"><span id="n-home" onclick="go('home')">🏠 Home</span><span id="n-world" onclick="go('world')">🌍 World</span><span id="n-quiz" onclick="go('quiz')">🎮 Quiz</span><span id="n-rank" onclick="go('rank')">🏆 Rank</span></div>
 <script>
+let page='home',answer=null;
 let countries=[["pk","Pakistan",0],["br","Brazil",8800],["eg","Egypt",4500],["bd","Bangladesh",3800],["lk","Sri Lanka",3600],["ae","UAE",7000],["in","India",6000],["us","USA",15000],["gb","UK",12000],["fr","France",11000],["de","Germany",11000],["it","Italy",10000],["es","Spain",9500],["pt","Portugal",8500],["ar","Argentina",8000],["mx","Mexico",7500],["jp","Japan",13000],["cn","China",14000],["kr","South Korea",10500],["au","Australia",11500],["ca","Canada",11500],["ru","Russia",12500],["tr","Turkey",9000],["sa","Saudi Arabia",9500],["qa","Qatar",9800],["kw","Kuwait",9200],["om","Oman",8200],["np","Nepal",3200],["af","Afghanistan",3000],["ir","Iran",6800],["iq","Iraq",6200],["my","Malaysia",7200],["id","Indonesia",7000]];
 let coins=+localStorage.coins||10000,owned=JSON.parse(localStorage.owned||"[]");
-let coinsEl=document.getElementById("coins"),my=document.getElementById("my"),list=document.getElementById("list"),level=document.getElementById("level"),search=document.getElementById("search");
+let coinsEl=document.getElementById("coins"),my=document.getElementById("my"),list=document.getElementById("list"),level=document.getElementById("level"),search=document.getElementById("search"),title=document.getElementById("title"),fill=document.getElementById("fill");
+function go(p){page=p;if(p=='quiz')newQuiz();show()}
 function save(){localStorage.coins=coins;localStorage.owned=JSON.stringify(owned)}
-function show(){coinsEl.textContent=coins;my.textContent=owned.length;level.textContent=1+Math.floor(owned.length/5);
+function newQuiz(){answer=countries[Math.floor(Math.random()*countries.length)];
+let opts=[answer];while(opts.length<4){let c=countries[Math.floor(Math.random()*countries.length)];if(!opts.includes(c))opts.push(c)}
+opts.sort(()=>Math.random()-.5);answer.opts=opts}
+function pick(name){if(name==answer[1]){coins+=500;alert("Sahi jawab 🎉 +500 Coins")}else alert("Galat ❌ Ye "+answer[1]+" tha");save();newQuiz();show()}
+function show(){coinsEl.textContent=coins;my.textContent=owned.length;level.textContent=1+Math.floor(owned.length/5);fill.style.width=(owned.length/33*100)+'%';
+title.textContent=page=='world'?'🌍 My World '+owned.length+' of 33':page=='rank'?'🏆 My Rank':page=='quiz'?'🎮 Flag Quiz - Win 500':'🌍 The World Game';
+search.style.display=(page=='home'||page=='world')?'block':'none';
+['home','world','quiz','rank'].forEach(p=>document.getElementById('n-'+p).className=p==page?'active':'');
+if(page=='quiz'){if(!answer)newQuiz();list.innerHTML=`<div class="quiz"><h3>Ye kis country ka flag hai?</h3><img src="https://flagcdn.com/w320/${answer[0]}.png">${answer.opts.map(c=>`<button class="ans" onclick="pick('${c[1]}')">${c[1]}</button>`).join("")}</div>`;return}
+if(page=='rank'){list.innerHTML=`<div class="card"><div>⭐ Level ${1+Math.floor(owned.length/5)}<br><small>${owned.length} country, ${Math.round(owned.length/33*100)}% world complete</small></div><button class="owned">🏆</button></div>`;return}
 let q=search.value.toLowerCase();
-list.innerHTML=countries.map((c,i)=>({c,i})).filter(x=>x.c[1].toLowerCase().includes(q)).map(({c,i})=>`<div class="card"><div style="display:flex;gap:14px;align-items:center"><img src="https://flagcdn.com/w80/${c[0]}.png" style="width:64px;border-radius:8px"><div>${c[1]}<br><small>${c[1]=='Pakistan'?'Our Home':'🪙 '+c[2]}</small></div></div><button class="${c[1]=='Pakistan'||owned.includes(i)?'owned':''}" onclick="buy(${i})">${c[1]=='Pakistan'?'Not for Sale':owned.includes(i)?'Owned ✅':'Buy'}</button></div>`).join("")||"<p>No country found</p>"}
-function buy(i){if(countries[i][1]=='Pakistan')return alert('Pakistan Not for Sale');if(owned.includes(i))return;if(coins<countries[i][2])return alert("Not enough coins");coins-=countries[i][2];owned.push(i);save();show();alert(countries[i][1]+" khareed liya 🎉")}
+let items=countries.map((c,i)=>({c,i})).filter(x=>x.c[1].toLowerCase().includes(q));
+if(page=='world')items=items.filter(x=>x.c[1]=='Pakistan'||owned.includes(x.i));
+list.innerHTML=items.map(({c,i})=>`<div class="card"><div style="display:flex;gap:14px;align-items:center"><img src="https://flagcdn.com/w80/${c[0]}.png" style="width:64px;border-radius:8px"><div>${c[1]}<br><small>${c[1]=='Pakistan'?'Our Home':'🪙 '+c[2]}</small></div></div><button class="${c[1]=='Pakistan'||owned.includes(i)?'owned':''}" onclick="buy(${i})">${c[1]=='Pakistan'?'Not for Sale':owned.includes(i)?'Owned ✅':'Buy'}</button></div>`).join("")||"<p>Abhi koi country nahi khareeda.</p>"}
+function buy(i){if(countries[i][1]=='Pakistan')return alert('Pakistan Not for Sale');if(owned.includes(i))return;if(coins<countries[i][2])return alert("Not enough coins, Quiz khelo");coins-=countries[i][2];owned.push(i);save();show();alert(countries[i][1]+" khareed liya 🎉")}
 function reward(){let today=new Date().toDateString();if(localStorage.reward==today)return alert("Kal phir milega");localStorage.reward=today;coins+=2000;save();show();alert("+2000 Coins")}
 show();
 </script></body></html>
