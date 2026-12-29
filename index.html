@@ -1,89 +1,20 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>THE WORLD by ZAIB</title>
-<style>
-body{background:#000;color:#fff;text-align:center;font-family:Arial,sans-serif;margin:0;padding:20px}
-h1{font-size:52px;color:gold;margin:10px 0 0;letter-spacing:2px}
-.by{font-size:18px;margin:4px 0 14px}
-.coins{font-size:24px;color:gold;font-weight:bold}
-.card{background:#111;border:2px solid gold;border-radius:16px;max-width:520px;margin:14px auto;padding:16px}
-button{background:gold;color:#000;font-size:20px;font-weight:bold;padding:12px 28px;border:0;border-radius:12px;cursor:pointer}
-button:disabled{background:#555;color:#ddd}
-.notforsale{color:#00e676;font-size:24px;font-weight:bold}
-</style>
-</head>
-<body>
-<h1>🌍 THE WORLD</h1>
-<p class="by">by ZAIB — Owner of the World 👑</p>
-<p class="coins">🪙 Your Coins: <span id="coins">20000</span></p>
-<p><button id="earn">🪙 Earn 500 Coins</button></p>
+<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The World Game</title>
+<style>body{margin:0;font-family:Arial;background:#071126;color:#fff;padding:16px 16px 80px}
+.top{display:flex;justify-content:space-between;background:#13294d;padding:14px;border-radius:16px;font-weight:bold}
+.card{display:flex;justify-content:space-between;align-items:center;background:#13294d;margin:12px 0;padding:16px;border-radius:16px;font-size:20px}
+button{background:#1683ff;color:#fff;border:0;padding:12px 24px;border-radius:12px;font-size:17px}
+.owned{background:#18a957}.nav{position:fixed;left:0;right:0;bottom:0;background:#0d1d3a;display:flex;justify-content:space-around;padding:14px}
+</style></head><body>
+<h2>🌍 The World Game</h2>
+<div class="top"><span>🪙 <span id="coins"></span></span><span>⭐ Level 1</span><span>🌐 My: <span id="my"></span></span></div>
 <div id="list"></div>
+<div class="nav"><span>🏠 Home</span><span>🌍 World</span><span>🏆 Rank</span><span>⚙️ Settings</span></div>
 <script>
-let coins = 20000;
-const countries = [
-["Pakistan","🇵🇰",0],
-["Dubai (UAE)","🇦🇪",5200],
-["USA","🇺🇸",15000],
-["India","🇮🇳",8000],
-["UK","🇬🇧",12000],
-["Canada","🇨🇦",11000],
-["Saudi Arabia","🇸🇦",9000],
-["China","🇨🇳",14000],
-["France","🇫🇷",10000],
-["Germany","🇩🇪",10500],
-["Australia","🇦🇺",9500],
-["Japan","🇯🇵",13000],
-["Turkey","🇹🇷",7000],
-["Qatar","🇶🇦",6500],
-["Kuwait","🇰🇼",6000],
-["Oman","🇴🇲",5500],
-["Bahrain","🇧🇭",5000],
-["Italy","🇮🇹",9800],
-["Spain","🇪🇸",9200],
-["Netherlands","🇳🇱",10800],
-["Russia","🇷🇺",11500],
-["Brazil","🇧🇷",8800],
-["Egypt","🇪🇬",4500],
-["Bangladesh","🇧🇩",3800],
-["Sri Lanka","🇱🇰",3600],
-["Nepal","🇳🇵",3400],
-["Malaysia","🇲🇾",6800],
-["Singapore","🇸🇬",12500],
-["Indonesia","🇮🇩",6200],
-["Thailand","🇹🇭",6600],
-["Philippines","🇵🇭",5900],
-["Vietnam","🇻🇳",5700],
-["South Korea","🇰🇷",11800]
-];
-document.getElementById('earn').onclick = function(){ coins = coins + 500; document.getElementById('coins').textContent = coins; };
-const list = document.getElementById('list');
-countries.forEach(function(c){
-  const div = document.createElement('div');
-  div.className = 'card';
-  if(c[2] === 0){
-    div.innerHTML = '<h2>'+c[1]+' '+c[0]+'</h2><p class="notforsale">NOT FOR SALE</p>';
-  } else {
-    div.innerHTML = '<h2>'+c[1]+' '+c[0]+' - '+c[2]+' coins</h2>';
-    const btn = document.createElement('button');
-    btn.textContent = 'Buy';
-    btn.onclick = function(){
-      if(coins >= c[2]){
-        coins = coins - c[2];
-        document.getElementById('coins').textContent = coins;
-        btn.textContent = '✅ Owned by You';
-        btn.disabled = true;
-        alert('Mubarak! '+c[0]+' ab aap ka hai!');
-      } else {
-        alert('Coins kam hain! Pehle coins kamao.');
-      }
-    };
-    div.appendChild(btn);
-  }
-  list.appendChild(div);
-});
-</script>
-</body>
-</html>
+let countries=[["🇧🇷 Brazil",8800],["🇪🇬 Egypt",4500],["🇧🇩 Bangladesh",3800],["🇱🇰 Sri Lanka",3600],["🇵🇰 Pakistan",5000],["🇦🇪 UAE",7000]];
+let coins=+localStorage.coins||10000, owned=JSON.parse(localStorage.owned||"[]");
+function show(){document.getElementById("coins").textContent=coins;document.getElementById("my").textContent=owned.length;
+document.getElementById("list").innerHTML=countries.map((c,i)=>`<div class="card"><div>${c[0]}<br><small>🪙 ${c[1]}</small></div><button class="${owned.includes(i)?'owned':''}" onclick="buy(${i})">${owned.includes(i)?'Owned ✅':'Buy'}</button></div>`).join("")}
+function buy(i){if(owned.includes(i))return;if(coins<countries[i][1])return alert("Not enough coins ❌");coins-=countries[i][1];owned.push(i);localStorage.coins=coins;localStorage.owned=JSON.stringify(owned);show()}
+show();
+</script></body></html>
