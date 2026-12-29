@@ -1,44 +1,54 @@
 <!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The World Game</title>
 <style>body{margin:0 auto;max-width:520px;font-family:Arial;background:#071126;color:#fff;padding:16px 16px 80px}
-.top{display:flex;justify-content:space-between;background:#13294d;padding:14px;border-radius:16px;font-weight:bold}
+.top{display:flex;justify-content:space-between;background:#13294d;padding:14px;border-radius:16px;font-weight:bold;font-size:14px}
 .card{display:flex;justify-content:space-between;align-items:center;background:#13294d;margin:12px 0;padding:16px;border-radius:16px;font-size:20px}
-button{background:#1683ff;color:#fff;border:0;padding:12px 24px;border-radius:12px;font-size:17px}
+button{background:#1683ff;color:#fff;border:0;padding:12px 18px;border-radius:12px;font-size:16px}
 .owned{background:#18a957}.reject{background:#d93636}.edit{background:#f5a623;color:#000;padding:8px 12px;font-size:14px;margin-top:8px}
+.visa{background:#7b2ff7;padding:8px 12px;font-size:14px;margin-top:8px}
 .reward{width:100%;background:#f5a623;margin:14px 0;padding:16px;font-size:19px;font-weight:bold}
 #search{width:100%;box-sizing:border-box;padding:16px;border:0;border-radius:16px;font-size:18px}
-.bar{height:16px;background:#13294d;border-radius:20px;margin:12px 0;overflow:hidden}
-#fill{height:100%;background:#18a957;width:0}
-.nav{position:fixed;left:0;right:0;bottom:0;background:#0d1d3a;display:flex;justify-content:space-around;padding:14px;font-size:14px}
+.nav{position:fixed;left:0;right:0;bottom:0;background:#0d1d3a;display:flex;justify-content:space-around;padding:14px;font-size:13px}
 .nav span{cursor:pointer}.active{color:#35b6ff;font-weight:bold}
-.quiz{text-align:center;background:#13294d;padding:20px;border-radius:20px}
-.quiz img{width:240px;border-radius:16px}
+.box{text-align:center;background:#13294d;padding:22px;border-radius:20px}
+.box img{width:220px;border-radius:16px}
 .ans{width:100%;margin:8px 0;padding:16px}
-.offer{text-align:center;background:#13294d;padding:22px;border-radius:20px}
-.offer img{width:220px;border-radius:16px}
 .big{font-size:34px;font-weight:bold;color:#ffd23f}
 .row{display:flex;gap:12px}.row button{flex:1;padding:16px}
+.wheel{font-size:90px;margin:10px}
 </style></head><body>
 <h2 id="title">🌍 The World Game</h2>
-<div class="top"><span>💵 $<span id="money"></span></span><span>👑 Owner</span><span>🌐 Sold: <span id="my"></span></span></div>
-<div class="bar"><div id="fill"></div></div>
-<button class="reward" onclick="go('offers')">💰 New Buyer Offer - Check Now</button>
+<div class="top"><span>🪙 <span id="coins"></span></span><span>💵 $<span id="money"></span></span><span id="citizen">👑 Owner</span></div>
+<button class="reward" onclick="go('buy')">🪙 Buy Coins</button>
 <input id="search" placeholder="🔍 Search country" oninput="show()">
 <div id="list"></div>
-<div class="nav"><span id="n-home" onclick="go('home')">🏠 Home</span><span id="n-offers" onclick="go('offers')">💰 Offers</span><span id="n-world" onclick="go('world')">🌍 Sold</span><span id="n-quiz" onclick="go('quiz')">🎮 Quiz</span><span id="n-rank" onclick="go('rank')">🏆 Rank</span></div>
+<div class="nav"><span id="n-home" onclick="go('home')">🏠 Home</span><span id="n-offers" onclick="go('offers')">💰 Offers</span><span id="n-spin" onclick="go('spin')">🎡 Spin</span><span id="n-visa" onclick="go('visa')">🛂 Visa</span><span id="n-quiz" onclick="go('quiz')">🎮 Quiz</span></div>
 <script>
-let page='home',answer=null,offer=null;
+let page='home',answer=null,offer=null,spinning=false;
 let buyers=["Ahmed","Sara","Ali","Fatima","John","Emma","David","Aisha","Omar","Liam","Noah","Zain","Hira","Usman","Mia"];
 let data="pk:Pakistan,af:Afghanistan,al:Albania,dz:Algeria,ad:Andorra,ao:Angola,ag:Antigua and Barbuda,ar:Argentina,am:Armenia,au:Australia,at:Austria,az:Azerbaijan,bs:Bahamas,bh:Bahrain,bd:Bangladesh,bb:Barbados,by:Belarus,be:Belgium,bz:Belize,bj:Benin,bt:Bhutan,bo:Bolivia,ba:Bosnia,bw:Botswana,br:Brazil,bn:Brunei,bg:Bulgaria,bf:Burkina Faso,bi:Burundi,kh:Cambodia,cm:Cameroon,ca:Canada,cv:Cabo Verde,cf:Central African Republic,td:Chad,cl:Chile,cn:China,co:Colombia,km:Comoros,cg:Congo,cr:Costa Rica,ci:Ivory Coast,hr:Croatia,cu:Cuba,cy:Cyprus,cz:Czechia,dk:Denmark,dj:Djibouti,dm:Dominica,do:Dominican Republic,ec:Ecuador,eg:Egypt,sv:El Salvador,gq:Equatorial Guinea,er:Eritrea,ee:Estonia,sz:Eswatini,et:Ethiopia,fj:Fiji,fi:Finland,fr:France,ga:Gabon,gm:Gambia,ge:Georgia,de:Germany,gh:Ghana,gr:Greece,gd:Grenada,gt:Guatemala,gn:Guinea,gw:Guinea-Bissau,gy:Guyana,ht:Haiti,hn:Honduras,hu:Hungary,is:Iceland,in:India,id:Indonesia,ir:Iran,iq:Iraq,ie:Ireland,il:Israel,it:Italy,jm:Jamaica,jp:Japan,jo:Jordan,kz:Kazakhstan,ke:Kenya,ki:Kiribati,kw:Kuwait,kg:Kyrgyzstan,la:Laos,lv:Latvia,lb:Lebanon,ls:Lesotho,lr:Liberia,ly:Libya,li:Liechtenstein,lt:Lithuania,lu:Luxembourg,mg:Madagascar,mw:Malawi,my:Malaysia,mv:Maldives,ml:Mali,mt:Malta,mh:Marshall Islands,mr:Mauritania,mu:Mauritius,mx:Mexico,fm:Micronesia,md:Moldova,mc:Monaco,mn:Mongolia,me:Montenegro,ma:Morocco,mz:Mozambique,mm:Myanmar,na:Namibia,nr:Nauru,np:Nepal,nl:Netherlands,nz:New Zealand,ni:Nicaragua,ne:Niger,ng:Nigeria,kp:North Korea,mk:North Macedonia,no:Norway,om:Oman,pw:Palau,ps:Palestine,pa:Panama,pg:Papua New Guinea,py:Paraguay,pe:Peru,ph:Philippines,pl:Poland,pt:Portugal,qa:Qatar,ro:Romania,ru:Russia,rw:Rwanda,kn:Saint Kitts,lc:Saint Lucia,vc:Saint Vincent,ws:Samoa,sm:San Marino,st:Sao Tome,sa:Saudi Arabia,sn:Senegal,rs:Serbia,sc:Seychelles,sl:Sierra Leone,sg:Singapore,sk:Slovakia,si:Slovenia,sb:Solomon Islands,so:Somalia,za:South Africa,kr:South Korea,ss:South Sudan,es:Spain,lk:Sri Lanka,sd:Sudan,sr:Suriname,se:Sweden,ch:Switzerland,sy:Syria,tw:Taiwan,tj:Tajikistan,tz:Tanzania,th:Thailand,tl:Timor-Leste,tg:Togo,to:Tonga,tt:Trinidad,tn:Tunisia,tr:Turkey,tm:Turkmenistan,tv:Tuvalu,ug:Uganda,ua:Ukraine,ae:UAE,gb:UK,us:USA,uy:Uruguay,uz:Uzbekistan,vu:Vanuatu,va:Vatican City,ve:Venezuela,vn:Vietnam,ye:Yemen,zm:Zambia,zw:Zimbabwe";
 let prices=JSON.parse(localStorage.prices||"{}");
 let countries=data.split(",").map((s,i)=>{let p=s.split(":");let price=p[1]=="Pakistan"?0:(prices[p[1]]||2500+((i*733)%12500));return[p[0],p[1],price]});
-let money=+localStorage.money||0,sold=JSON.parse(localStorage.sold||"[]");
-let moneyEl=document.getElementById("money"),my=document.getElementById("my"),list=document.getElementById("list"),search=document.getElementById("search"),title=document.getElementById("title"),fill=document.getElementById("fill");
+let coins=+localStorage.coins||10000,money=+localStorage.money||0,sold=JSON.parse(localStorage.sold||"[]");
+let visas=JSON.parse(localStorage.visas||"[]"),citizen=localStorage.citizen||"";
+let coinsEl=document.getElementById("coins"),moneyEl=document.getElementById("money"),list=document.getElementById("list"),search=document.getElementById("search"),title=document.getElementById("title"),citizenEl=document.getElementById("citizen");
 function go(p){page=p;if(p=='quiz')newQuiz();if(p=='offers'&&!offer)newOffer();show()}
-function save(){localStorage.money=money;localStorage.sold=JSON.stringify(sold);localStorage.prices=JSON.stringify(prices)}
+function save(){localStorage.coins=coins;localStorage.money=money;localStorage.sold=JSON.stringify(sold);localStorage.prices=JSON.stringify(prices);localStorage.visas=JSON.stringify(visas);localStorage.citizen=citizen}
 function editPrice(i){let v=prompt("Set starting price for "+countries[i][1]+" in dollars",countries[i][2]);
 if(v===null)return;v=parseInt(v);if(!v||v<1)return alert("Please write a correct price, like 50000");
 countries[i][2]=v;prices[countries[i][1]]=v;offer=null;save();show();alert(countries[i][1]+" starting price is now $"+v)}
+function applyVisa(i){let c=countries[i];
+let pay=prompt("Visa for "+c[1]+"\nFees: $300 or 50000 coins\nWrite 1 for coins, 2 for dollars","1");
+if(pay==="1"){if(coins<50000)return alert("Not enough coins. You need 50000 coins. Buy coins or play games.");coins-=50000}
+else if(pay==="2"){if(money<300)return alert("Not enough dollars. You need $300.");money-=300}
+else return;
+visas.push({i:i,status:"Pending"});save();alert("Visa application sent for "+c[1]+" 🛂\nWaiting for country owner to issue visa.");go('visa')}
+function issueVisa(n){visas[n].status="Issued";citizen=countries[visas[n].i][1];save();show();alert("Visa Issued 🎉\nYou are now a citizen of "+citizen)}
+function rejectVisa(n){visas[n].status="Rejected";save();show();alert("Visa Rejected ❌")}
+function buyCoins(usd,amt){coins+=amt;save();show();alert("You bought "+amt+" coins for $"+usd+" 🪙\nTest mode: no real payment taken")}
+function spin(){if(spinning)return;spinning=true;let el=document.getElementById("wheel");let prizes=[10,20,30,50,50,100,100,200];
+let n=0;let t=setInterval(()=>{el.textContent=["🎡","🪙","⭐","🎁"][n%4];n++;
+if(n>14){clearInterval(t);let prize=prizes[Math.floor(Math.random()*prizes.length)];coins+=prize;spinning=false;save();show();alert("You won "+prize+" coins 🎉")}},120)}
 function newOffer(){let avail=countries.map((c,i)=>i).filter(i=>countries[i][1]!="Pakistan"&&!sold.includes(i));
 if(!avail.length){offer=null;return}
 let i=avail[Math.floor(Math.random()*avail.length)];
@@ -49,19 +59,23 @@ function reject(){alert("Offer rejected ❌ A new buyer is coming");offer=null;n
 function newQuiz(){answer=countries[Math.floor(Math.random()*countries.length)];
 let opts=[answer];while(opts.length<4){let c=countries[Math.floor(Math.random()*countries.length)];if(!opts.includes(c))opts.push(c)}
 opts.sort(()=>Math.random()-.5);answer.opts=opts}
-function pick(name){if(name==answer[1]){money+=500;alert("Correct 🎉 +$500")}else alert("Wrong ❌ That was "+answer[1]);save();newQuiz();show()}
-function show(){let total=countries.length;moneyEl.textContent=money;my.textContent=sold.length+"/"+total;fill.style.width=(sold.length/total*100)+'%';
-title.textContent=page=='world'?'🌍 Sold Countries '+sold.length+' of '+total:page=='rank'?'🏆 Owner Rank':page=='quiz'?'🎮 Flag Quiz - Win $500':page=='offers'?'💰 Buyer Offers':'🌍 The World Game';
-search.style.display=(page=='home'||page=='world')?'block':'none';
-['home','offers','world','quiz','rank'].forEach(p=>document.getElementById('n-'+p).className=p==page?'active':'');
+function pick(name){if(name==answer[1]){coins+=100;alert("Correct 🎉 +100 Coins")}else alert("Wrong ❌ That was "+answer[1]);save();newQuiz();show()}
+function show(){coinsEl.textContent=coins;moneyEl.textContent=money;
+citizenEl.textContent=citizen?"🏳️ Citizen: "+citizen:"👑 Owner";
+title.textContent=page=='offers'?'💰 Buyer Offers':page=='spin'?'🎡 Lucky Spin':page=='visa'?'🛂 Visa Applications':page=='buy'?'🪙 Buy Coins':page=='quiz'?'🎮 Flag Quiz - Win 100 Coins':'🌍 The World Game';
+search.style.display=page=='home'?'block':'none';
+['home','offers','spin','visa','quiz'].forEach(p=>document.getElementById('n-'+p).className=p==page?'active':'');
+if(page=='buy'){let packs=[[3,500],[30,5000],[150,25000],[300,50000]];
+list.innerHTML=packs.map(p=>`<div class="card"><div>🪙 ${p[1]} Coins<br><small>$${p[0]}</small></div><button onclick="buyCoins(${p[0]},${p[1]})">Buy</button></div>`).join("")+"<p>Visa fees: $300 or 50000 coins</p>";return}
+if(page=='spin'){list.innerHTML=`<div class="box"><div class="wheel" id="wheel">🎡</div><p>Win 10 to 200 coins</p><button class="ans owned" onclick="spin()">🎡 SPIN</button></div>`;return}
+if(page=='visa'){list.innerHTML=visas.length?visas.map((v,n)=>{let c=countries[v.i];
+return `<div class="card"><div style="display:flex;gap:14px;align-items:center"><img src="https://flagcdn.com/w80/${c[0]}.png" style="width:64px;border-radius:8px"><div>${c[1]} Visa<br><small>Status: ${v.status}</small></div></div>${v.status=="Pending"?`<div><button class="owned" onclick="issueVisa(${n})">Issue Visa</button><br><button class="reject edit" onclick="rejectVisa(${n})">Reject</button></div>`:`<button class="owned">${v.status}</button>`}</div>`}).join(""):"<p>No visa application yet. Go to Home and tap Apply Visa on any country.</p>";return}
 if(page=='offers'){if(!offer)newOffer();if(!offer){list.innerHTML="<p>All countries sold 🎉</p>";return}
 let c=countries[offer.i];
-list.innerHTML=`<div class="offer"><h3>💰 New Offer</h3><img src="https://flagcdn.com/w320/${c[0]}.png"><h2>${c[1]}</h2><p>Starting Price: $${c[2]}</p><p>${offer.buyer} offers you</p><div class="big">$${offer.amt}</div><p>${offer.amt>=c[2]?'✅ Above starting price':'⚠️ Below starting price'}</p><div class="row"><button class="owned" onclick="accept()">✅ Accept</button><button class="reject" onclick="reject()">❌ Reject</button></div></div>`;return}
-if(page=='quiz'){if(!answer)newQuiz();list.innerHTML=`<div class="quiz"><h3>Which country flag is this?</h3><img src="https://flagcdn.com/w320/${answer[0]}.png">${answer.opts.map(c=>`<button class="ans" onclick="pick('${c[1]}')">${c[1]}</button>`).join("")}</div>`;return}
-if(page=='rank'){list.innerHTML=`<div class="card"><div>👑 Owner<br><small>${sold.length} countries sold, $${money} earned, ${Math.round(sold.length/total*100)}% of the world sold</small></div><button class="owned">🏆</button></div>`;return}
+list.innerHTML=`<div class="box"><h3>💰 New Offer</h3><img src="https://flagcdn.com/w320/${c[0]}.png"><h2>${c[1]}</h2><p>Starting Price: $${c[2]}</p><p>${offer.buyer} offers you</p><div class="big">$${offer.amt}</div><p>${offer.amt>=c[2]?'✅ Above starting price':'⚠️ Below starting price'}</p><div class="row"><button class="owned" onclick="accept()">✅ Accept</button><button class="reject" onclick="reject()">❌ Reject</button></div></div>`;return}
+if(page=='quiz'){if(!answer)newQuiz();list.innerHTML=`<div class="box"><h3>Which country flag is this?</h3><img src="https://flagcdn.com/w320/${answer[0]}.png">${answer.opts.map(c=>`<button class="ans" onclick="pick('${c[1]}')">${c[1]}</button>`).join("")}</div>`;return}
 let q=search.value.toLowerCase();
 let items=countries.map((c,i)=>({c,i})).filter(x=>x.c[1].toLowerCase().includes(q));
-if(page=='world')items=items.filter(x=>x.c[1]=='Pakistan'||sold.includes(x.i));
-list.innerHTML=items.slice(0,80).map(({c,i})=>`<div class="card"><div style="display:flex;gap:14px;align-items:center"><img src="https://flagcdn.com/w80/${c[0]}.png" style="width:64px;border-radius:8px"><div>${c[1]}<br><small>${c[1]=='Pakistan'?'Our Home':'Starting Price: $'+c[2]}</small>${c[1]!='Pakistan'?`<br><button class="edit" onclick="editPrice(${i})">✏️ Edit Price</button>`:''}</div></div><button class="${c[1]=='Pakistan'||sold.includes(i)?'owned':''}">${c[1]=='Pakistan'?'Not for Sale':sold.includes(i)?'Sold ✅':'Available'}</button></div>`).join("")||"<p>No country found.</p>"}
+list.innerHTML=items.slice(0,80).map(({c,i})=>`<div class="card"><div style="display:flex;gap:14px;align-items:center"><img src="https://flagcdn.com/w80/${c[0]}.png" style="width:64px;border-radius:8px"><div>${c[1]}<br><small>${c[1]=='Pakistan'?'Our Home':'Starting Price: $'+c[2]}</small>${c[1]!='Pakistan'?`<br><button class="edit" onclick="editPrice(${i})">✏️ Edit Price</button> <button class="visa" onclick="applyVisa(${i})">🛂 Apply Visa</button>`:''}</div></div><button class="${c[1]=='Pakistan'||sold.includes(i)?'owned':''}">${c[1]=='Pakistan'?'Not for Sale':sold.includes(i)?'Sold ✅':'Available'}</button></div>`).join("")||"<p>No country found.</p>"}
 show();
 </script></body></html>
