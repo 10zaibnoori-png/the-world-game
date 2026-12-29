@@ -15,7 +15,7 @@ button{background:#1683ff;color:#fff;border:0;padding:12px 24px;border-radius:12
 .ans{width:100%;margin:8px 0;padding:16px}
 </style></head><body>
 <h2 id="title">🌍 The World Game</h2>
-<div class="top"><span>🪙 <span id="coins"></span></span><span>⭐ Level <span id="level"></span></span><span>🌐 My: <span id="my"></span>/33</span></div>
+<div class="top"><span>🪙 <span id="coins"></span></span><span>⭐ Level <span id="level"></span></span><span>🌐 My: <span id="my"></span></span></div>
 <div class="bar"><div id="fill"></div></div>
 <button class="reward" onclick="reward()">🎁 Daily Reward - Claim 2000 Coins</button>
 <input id="search" placeholder="🔍 Search country" oninput="show()">
@@ -23,7 +23,7 @@ button{background:#1683ff;color:#fff;border:0;padding:12px 24px;border-radius:12
 <div class="nav"><span id="n-home" onclick="go('home')">🏠 Home</span><span id="n-world" onclick="go('world')">🌍 World</span><span id="n-quiz" onclick="go('quiz')">🎮 Quiz</span><span id="n-rank" onclick="go('rank')">🏆 Rank</span></div>
 <script>
 let page='home',answer=null;
-let countries=[["pk","Pakistan",0],["br","Brazil",8800],["eg","Egypt",4500],["bd","Bangladesh",3800],["lk","Sri Lanka",3600],["ae","UAE",7000],["in","India",6000],["us","USA",15000],["gb","UK",12000],["fr","France",11000],["de","Germany",11000],["it","Italy",10000],["es","Spain",9500],["pt","Portugal",8500],["ar","Argentina",8000],["mx","Mexico",7500],["jp","Japan",13000],["cn","China",14000],["kr","South Korea",10500],["au","Australia",11500],["ca","Canada",11500],["ru","Russia",12500],["tr","Turkey",9000],["sa","Saudi Arabia",9500],["qa","Qatar",9800],["kw","Kuwait",9200],["om","Oman",8200],["np","Nepal",3200],["af","Afghanistan",3000],["ir","Iran",6800],["iq","Iraq",6200],["my","Malaysia",7200],["id","Indonesia",7000]];
+let countries=[["pk","Pakistan",0],["af","Afghanistan",3000],["np","Nepal",3200],["bt","Bhutan",3400],["lk","Sri Lanka",3600],["bd","Bangladesh",3800],["mv","Maldives",4200],["eg","Egypt",4500],["mm","Myanmar",4800],["kh","Cambodia",5000],["la","Laos",5200],["et","Ethiopia",5400],["ke","Kenya",5600],["gh","Ghana",5800],["in","India",6000],["iq","Iraq",6200],["th","Thailand",6500],["vn","Vietnam",6600],["ir","Iran",6800],["id","Indonesia",7000],["ae","UAE",7000],["my","Malaysia",7200],["ph","Philippines",7300],["mx","Mexico",7500],["tn","Tunisia",7600],["ma","Morocco",7800],["ar","Argentina",8000],["dz","Algeria",8100],["om","Oman",8200],["pt","Portugal",8500],["br","Brazil",8800],["tr","Turkey",9000],["sg","Singapore",9000],["kw","Kuwait",9200],["sa","Saudi Arabia",9500],["es","Spain",9500],["qa","Qatar",9800],["it","Italy",10000],["gr","Greece",10200],["kr","South Korea",10500],["de","Germany",11000],["fr","France",11000],["au","Australia",11500],["ca","Canada",11500],["gb","UK",12000],["ru","Russia",12500],["jp","Japan",13000],["ch","Switzerland",13000],["cn","China",14000],["us","USA",15000],["nl","Netherlands",10800],["be","Belgium",10400],["at","Austria",10600],["se","Sweden",11200],["no","Norway",11800],["dk","Denmark",11400],["fi","Finland",10900],["ie","Ireland",10700],["cz","Czechia",8600],["pl","Poland",8900],["ua","Ukraine",8400],["hu","Hungary",8300],["ro","Romania",7900],["bg","Bulgaria",7700],["hr","Croatia",8700],["nz","New Zealand",11300],["cl","Chile",8200],["co","Colombia",7400],["pe","Peru",7100],["ve","Venezuela",6900],["ng","Nigeria",6300],["za","South Africa",9100],["fj","Fiji",4600]];
 let coins=+localStorage.coins||10000,owned=JSON.parse(localStorage.owned||"[]");
 let coinsEl=document.getElementById("coins"),my=document.getElementById("my"),list=document.getElementById("list"),level=document.getElementById("level"),search=document.getElementById("search"),title=document.getElementById("title"),fill=document.getElementById("fill");
 function go(p){page=p;if(p=='quiz')newQuiz();show()}
@@ -32,16 +32,16 @@ function newQuiz(){answer=countries[Math.floor(Math.random()*countries.length)];
 let opts=[answer];while(opts.length<4){let c=countries[Math.floor(Math.random()*countries.length)];if(!opts.includes(c))opts.push(c)}
 opts.sort(()=>Math.random()-.5);answer.opts=opts}
 function pick(name){if(name==answer[1]){coins+=500;alert("Correct 🎉 +500 Coins")}else alert("Wrong ❌ That was "+answer[1]);save();newQuiz();show()}
-function show(){coinsEl.textContent=coins;my.textContent=owned.length;level.textContent=1+Math.floor(owned.length/5);fill.style.width=(owned.length/33*100)+'%';
-title.textContent=page=='world'?'🌍 My World '+owned.length+' of 33':page=='rank'?'🏆 My Rank':page=='quiz'?'🎮 Flag Quiz - Win 500':'🌍 The World Game';
+function show(){let total=countries.length;coinsEl.textContent=coins;my.textContent=owned.length+"/"+total;level.textContent=1+Math.floor(owned.length/5);fill.style.width=(owned.length/total*100)+'%';
+title.textContent=page=='world'?'🌍 My World '+owned.length+' of '+total:page=='rank'?'🏆 My Rank':page=='quiz'?'🎮 Flag Quiz - Win 500':'🌍 The World Game';
 search.style.display=(page=='home'||page=='world')?'block':'none';
 ['home','world','quiz','rank'].forEach(p=>document.getElementById('n-'+p).className=p==page?'active':'');
 if(page=='quiz'){if(!answer)newQuiz();list.innerHTML=`<div class="quiz"><h3>Which country flag is this?</h3><img src="https://flagcdn.com/w320/${answer[0]}.png">${answer.opts.map(c=>`<button class="ans" onclick="pick('${c[1]}')">${c[1]}</button>`).join("")}</div>`;return}
-if(page=='rank'){list.innerHTML=`<div class="card"><div>⭐ Level ${1+Math.floor(owned.length/5)}<br><small>${owned.length} countries owned, ${Math.round(owned.length/33*100)}% of the world complete</small></div><button class="owned">🏆</button></div>`;return}
+if(page=='rank'){list.innerHTML=`<div class="card"><div>⭐ Level ${1+Math.floor(owned.length/5)}<br><small>${owned.length} countries owned, ${Math.round(owned.length/total*100)}% of the world complete</small></div><button class="owned">🏆</button></div>`;return}
 let q=search.value.toLowerCase();
 let items=countries.map((c,i)=>({c,i})).filter(x=>x.c[1].toLowerCase().includes(q));
 if(page=='world')items=items.filter(x=>x.c[1]=='Pakistan'||owned.includes(x.i));
-list.innerHTML=items.map(({c,i})=>`<div class="card"><div style="display:flex;gap:14px;align-items:center"><img src="https://flagcdn.com/w80/${c[0]}.png" style="width:64px;border-radius:8px"><div>${c[1]}<br><small>${c[1]=='Pakistan'?'Our Home':'🪙 '+c[2]}</small></div></div><button class="${c[1]=='Pakistan'||owned.includes(i)?'owned':''}" onclick="buy(${i})">${c[1]=='Pakistan'?'Not for Sale':owned.includes(i)?'Owned ✅':'Buy'}</button></div>`).join("")||"<p>You do not own any country yet. Buy one from Home.</p>"}
+list.innerHTML=items.map(({c,i})=>`<div class="card"><div style="display:flex;gap:14px;align-items:center"><img src="https://flagcdn.com/w80/${c[0]}.png" style="width:64px;border-radius:8px"><div>${c[1]}<br><small>${c[1]=='Pakistan'?'Our Home':'🪙 '+c[2]}</small></div></div><button class="${c[1]=='Pakistan'||owned.includes(i)?'owned':''}" onclick="buy(${i})">${c[1]=='Pakistan'?'Not for Sale':owned.includes(i)?'Owned ✅':'Buy'}</button></div>`).join("")||"<p>No country found.</p>"}
 function buy(i){if(countries[i][1]=='Pakistan')return alert('Pakistan is Not for Sale');if(owned.includes(i))return;if(coins<countries[i][2])return alert("Not enough coins. Play the Quiz to earn more.");coins-=countries[i][2];owned.push(i);save();show();alert("You bought "+countries[i][1]+" 🎉")}
 function reward(){let today=new Date().toDateString();if(localStorage.reward==today)return alert("Come back tomorrow for your next reward");localStorage.reward=today;coins+=2000;save();show();alert("+2000 Coins")}
 show();
