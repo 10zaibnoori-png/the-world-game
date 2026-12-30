@@ -63,7 +63,7 @@ h1{font-size:28px;margin:8px 0 14px;text-align:center}
 .stats span{display:block;font-size:20px;color:#ffc400}
 .about{text-align:left;line-height:1.9}
 nav{position:fixed;left:0;right:0;bottom:0;background:#071233;display:flex;justify-content:space-around;padding:13px 2px;border-top:1px solid #1c3a7a;z-index:9}
-nav button{background:none;border:0;color:#fff;font-size:11px;cursor:pointer}
+nav button{background:none;border:0;color:#fff;font-size:10px;cursor:pointer}
 .page{display:none}.page.on{display:block}
 .box{background:#0d2b6b;border-radius:16px;padding:20px;text-align:center;margin-bottom:14px}
 .big{font-size:22px;font-weight:bold;margin:10px 0}
@@ -84,7 +84,7 @@ nav button{background:none;border:0;color:#fff;font-size:11px;cursor:pointer}
 .authbar button{flex:1;padding:14px;border:0;border-radius:12px;font-size:17px;font-weight:bold;cursor:pointer;color:#000;background:linear-gradient(#ffc400,#ff9d00)}
 .authbar button:last-child{background:#10265c;color:#fff;border:2px solid #ffc400}
 .back{background:#10265c;color:#fff;border:2px solid #ffc400;padding:11px 18px;border-radius:12px;font-weight:bold;cursor:pointer;margin-bottom:14px}
-#chatBox{background:#081a44;border:2px solid #1c3a7a;border-radius:16px;padding:14px;height:300px;overflow-y:auto;margin-bottom:12px}
+#chatBox,#inboxBox{background:#081a44;border:2px solid #1c3a7a;border-radius:16px;padding:14px;height:300px;overflow-y:auto;margin-bottom:12px}
 .bubble{background:#10265c;border-radius:14px;padding:10px 13px;margin:8px 0;max-width:85%;line-height:1.45}
 .bubble.me{background:#005c4b;margin-left:auto}
 .bubble.gift{background:#4a2c00;border:1px solid #ffc400;max-width:100%;text-align:center;font-size:17px}
@@ -93,9 +93,16 @@ nav button{background:none;border:0;color:#fff;font-size:11px;cursor:pointer}
 .chatbar{display:flex;gap:8px;margin-bottom:20px}
 .chatbar input{flex:1;padding:14px;border-radius:24px;border:0;font-size:16px;min-width:0}
 .chatbar button{border:0;border-radius:50%;width:52px;height:52px;font-size:21px;cursor:pointer;flex:none}
-#micBtn{background:#10265c;color:#fff;border:2px solid #ffc400}
-#micBtn.rec{background:#d50000;color:#fff}
-#sendBtn{background:#00c853;color:#fff}
+#micBtn,#inboxMicBtn{background:#10265c;color:#fff;border:2px solid #ffc400}
+#micBtn.rec,#inboxMicBtn.rec{background:#d50000;color:#fff}
+#sendBtn,#inboxSendBtn{background:#00c853;color:#fff}
+.inboxrow{background:#0d2b6b;border:2px solid #1c3a7a;border-radius:16px;padding:14px;margin-bottom:12px;display:flex;align-items:center;gap:12px;cursor:pointer;text-align:left;width:100%;color:#fff}
+.inboxrow .face{font-size:38px}
+.inboxrow small{color:#9fd8ff}
+.online{color:#00e676;font-weight:bold}
+#callBox{display:none;background:linear-gradient(135deg,#00331a,#081a44);border:2px solid #00e676;border-radius:16px;padding:18px;margin:12px 0;text-align:center}
+#callVideo{width:100%;max-height:400px;border-radius:12px;background:#000;margin:10px 0;display:none}
+.endcall{width:100%;background:#d50000;border:0;border-radius:12px;padding:15px;font-size:18px;font-weight:bold;color:#fff;margin:10px 0;cursor:pointer}
 </style>
 </head>
 <body>
@@ -175,6 +182,31 @@ nav button{background:none;border:0;color:#fff;font-size:11px;cursor:pointer}
 <div class="msg" id="voiceMsg"></div>
 </div>
 
+<div id="inbox" class="page">
+<div class="big">✉️ Inbox</div>
+<p class="msg">Private message, voice message and calling. Tap a user.</p>
+<input class="search" id="inboxSearch" placeholder="🔍 Search user, e.g. Ahmed" oninput="drawInbox()">
+<div id="inboxList"></div>
+</div>
+
+<div id="inboxchat" class="page">
+<button class="back" onclick="endCall(false);go('inbox');drawInbox()">⬅ Back to Inbox</button>
+<div class="big" id="inboxTitle">✉️ Chat</div>
+<p class="msg" id="inboxStatus">🟢 Online</p>
+<button class="callbtn" onclick="startCall('audio')">📞 Audio Call</button>
+<button class="callbtn" onclick="startCall('video')">📹 Video Call</button>
+<div id="callBox">
+<div class="big" id="callTitle">📞 Calling...</div>
+<div style="font-size:64px">😊</div>
+<video id="callVideo" autoplay playsinline muted></video>
+<p class="msg" id="callInfo">Ringing...</p>
+<button class="endcall" onclick="endCall(true)">⏹ End Call</button>
+</div>
+<div id="inboxBox"></div>
+<div class="chatbar"><button id="inboxMicBtn" onclick="toggleInboxVoice()">🎤</button><input id="inboxInput" placeholder="Write a private message..." onkeydown="if(event.key=='Enter')sendInboxMsg()"><button id="inboxSendBtn" onclick="sendInboxMsg()">➤</button></div>
+<div class="msg" id="inboxVoiceMsg"></div>
+</div>
+
 <div id="wallet" class="page"><div class="big">👛 My Wallet (Private)</div><p class="msg">Only you can see this. Rate: 10,000 gift coins = $10</p>
 <div class="box"><div class="wrow"><span>🎤 Host earnings</span><span id="wHost">0</span></div><div class="wrow"><span>👑 State Owner</span><span id="wState">0</span></div><div class="wrow"><span>🌍 Country Owner</span><span id="wCountry">0</span></div><div class="wrow"><span>🎮 Game Owner</span><span id="wGame">0</span></div><div class="wrow"><span>💰 Total gift coins</span><span id="wTotal">0</span></div><div class="big" id="wDollars">$0</div></div>
 <div class="box wbox2"><div class="big">💸 Withdraw (Test)</div><p>Minimum withdraw: $10</p><label>Amount in $</label><input id="wdAmount" type="number" value="10"><label>Method</label><select id="wdMethod"><option>Easypaisa</option><option>JazzCash</option><option>Bank</option><option>PayPal</option></select><label>Account number / ID</label><input id="wdAccount" placeholder="Write account number"><button class="buy" onclick="requestWithdraw()">💸 Request Withdraw</button><div class="msg" id="wdMsg"></div></div>
@@ -240,7 +272,7 @@ nav button{background:none;border:0;color:#fff;font-size:11px;cursor:pointer}
 </div>
 
 <nav>
-<button onclick="stopLive();go('home')">🏠 Home</button><button onclick="stopLive();go('wallet');drawWallet()">👛 Wallet</button><button onclick="stopLive();go('videos');drawVideos()">🎬 Videos</button><button onclick="stopLive();go('userprofile');drawProfile()">👤 Profile</button><button onclick="stopLive();go('offers');drawGifts()">🎁 Gifts</button><button onclick="stopLive();go('spin')">🎡 Spin</button><button onclick="stopLive();go('visa')">🛂 Visa</button><button onclick="stopLive();go('quiz')">🧠 Quiz</button>
+<button onclick="stopLive();endCall(false);go('home')">🏠 Home</button><button onclick="stopLive();endCall(false);go('inbox');drawInbox()">✉️ Inbox</button><button onclick="stopLive();endCall(false);go('wallet');drawWallet()">👛 Wallet</button><button onclick="stopLive();endCall(false);go('videos');drawVideos()">🎬 Videos</button><button onclick="stopLive();endCall(false);go('userprofile');drawProfile()">👤 Profile</button><button onclick="stopLive();endCall(false);go('offers');drawGifts()">🎁 Gifts</button><button onclick="stopLive();endCall(false);go('spin')">🎡 Spin</button><button onclick="stopLive();endCall(false);go('visa')">🛂 Visa</button><button onclick="stopLive();endCall(false);go('quiz')">🧠 Quiz</button>
 </nav>
 
 <script>
@@ -255,6 +287,7 @@ let registeredUsers=JSON.parse(localStorage.getItem('registeredUsers')||'[]');
 let followingList=JSON.parse(localStorage.getItem('followingList')||'[]');
 let myGifts=JSON.parse(localStorage.getItem('myGifts')||'{}');
 let myVideos=[],selectedVideoUrl='',chatRoom='',chatBack='home',recorder=null,voiceChunks=[],liveTimer=null,viewers=0,currentStateCode='',currentStateCountry='',liveStream=null,lastCity=null,liveGuests=[];
+let inboxUser='',inboxRecorder=null,inboxVoiceChunks=[],callTimer=null,callSeconds=0,callStream=null,callTimeout=null;
 const GIFTS=[['🌹 Rose',100],['🍫 Chocolate',300],['🎂 Cake',500],['🚗 Car',1000],['🏍️ Bike',2000],['✈️ Plane',5000],['👑 Crown',10000],['💎 Diamond',20000],['🏰 Castle',50000],['🚀 Rocket',100000]];
 const INFO={pk:['Urdu','+92'],af:['Pashto','+93'],ae:['Arabic','+971'],sa:['Arabic','+966'],in:['Hindi','+91'],gb:['English','+44'],us:['English','+1'],au:['English','+61'],ca:['English','+1'],bd:['Bengali','+880'],cn:['Chinese','+86'],jp:['Japanese','+81'],de:['German','+49'],fr:['French','+33'],qa:['Arabic','+974'],kw:['Arabic','+965'],om:['Arabic','+968'],tr:['Turkish','+90'],ir:['Persian','+98'],iq:['Arabic','+964'],eg:['Arabic','+20'],np:['Nepali','+977'],lk:['Sinhala','+94'],my:['Malay','+60'],id:['Indonesian','+62'],th:['Thai','+66'],kr:['Korean','+82'],ru:['Russian','+7'],it:['Italian','+39'],es:['Spanish','+34'],pt:['Portuguese','+351'],nl:['Dutch','+31'],ch:['German','+41'],se:['Swedish','+46'],no:['Norwegian','+47'],dk:['Danish','+45'],nz:['English','+64'],sg:['English','+65']};
 let countries=[['pk','Pakistan','Urdu',0,'+92'],['af','Afghanistan','Pashto',0,'+93'],['ae','United Arab Emirates','Arabic',0,'+971'],['sa','Saudi Arabia','Arabic',0,'+966'],['in','India','Hindi',0,'+91'],['gb','United Kingdom','English',0,'+44'],['us','United States','English',0,'+1'],['au','Australia','English',0,'+61']];
@@ -370,13 +403,113 @@ function openCityUsers(code,country,state,city){
  let list=[];
  registeredUsers.filter(u=>(u.orig==code&&u.origCity==city)||(u.res==code&&u.resCity==city)).forEach(u=>{
   let isMe=user&&u.name==user.name&&u.username==(profileData.username||'');
-  list.push('<div class="vcard"><b>👤 '+esc(u.name)+(isMe?' (You)':'')+'</b><p>@'+esc(u.username||'')+'</p><p>🏙️ '+esc(city)+', '+esc(country)+'</p>'+(isMe?'<p class="free">✔ Your City</p>':followButton(u.name+'|'+city))+'</div>');
+  list.push('<div class="vcard"><b>👤 '+esc(u.name)+(isMe?' (You)':'')+'</b><p>@'+esc(u.username||'')+'</p><p>🏙️ '+esc(city)+', '+esc(country)+'</p>'+(isMe?'<p class="free">✔ Your City</p>':followButton(u.name+'|'+city)+'<button class="chat" onclick="openInbox(\''+u.name.replace(/'/g,'')+'\')">✉️ Message</button>')+'</div>');
  });
  SEED_USERS.filter(u=>u[1]==code&&u[2]==city).forEach(u=>{
-  list.push('<div class="vcard"><b>👤 '+esc(u[0])+'</b><p>🏙️ '+esc(city)+', '+esc(country)+'</p>'+followButton(u[0]+'|'+city)+'</div>');
+  list.push('<div class="vcard"><b>👤 '+esc(u[0])+'</b><p>🏙️ '+esc(city)+', '+esc(country)+'</p>'+followButton(u[0]+'|'+city)+'<button class="chat" onclick="openInbox(\''+u[0]+'\')">✉️ Message</button></div>');
  });
  if(!list.length)list.push('<div class="box">No sample user shown here yet. Sign Up with this city and you will show here first.</div>');
  $('cityUsersList').innerHTML=list.join('');
+}
+function drawInbox(){
+ if(!$('inboxList'))return;
+ let q=($('inboxSearch').value||'').toLowerCase();
+ let people=SEED_USERS.map(u=>({name:u[0],place:u[2]+', '+byCode(u[1])[1]}));
+ registeredUsers.forEach(u=>{if(!user||u.name!=user.name)people.push({name:u.name,place:(u.resCity||'')+', '+byCode(u.res)[1]})});
+ let seen={},list=[];
+ people.forEach(p=>{if(!seen[p.name]&&p.name.toLowerCase().includes(q)){seen[p.name]=1;list.push(p)}});
+ $('inboxList').innerHTML=list.length?list.map(p=>{
+  let saved=JSON.parse(localStorage.getItem('inbox:'+p.name)||'[]');
+  let last=saved.length?saved[saved.length-1][1]:'Tap to start chat';
+  return '<button class="inboxrow" onclick="openInbox(\''+p.name.replace(/'/g,'')+'\')"><span class="face">😊</span><span><b>'+esc(p.name)+'</b> <span class="online">🟢 Online</span><br><small>'+esc(p.place)+'</small><br><small>'+esc(last)+'</small></span></button>';
+ }).join(''):'<div class="box">User not found. Check the spelling.</div>';
+}
+function addInboxBubble(name,text,me){
+ let d=document.createElement('div');d.className='bubble'+(me?' me':'');
+ d.innerHTML='<b>'+esc(name)+'</b><br>'+esc(text);
+ $('inboxBox').appendChild(d);$('inboxBox').scrollTop=$('inboxBox').scrollHeight;
+}
+function saveInbox(name,text){
+ let saved=JSON.parse(localStorage.getItem('inbox:'+inboxUser)||'[]');
+ saved.push([name,text]);localStorage.setItem('inbox:'+inboxUser,JSON.stringify(saved.slice(-80)));
+}
+function openInbox(name){
+ inboxUser=name;endCall(false);go('inboxchat');
+ $('inboxTitle').textContent='✉️ '+name;
+ $('inboxStatus').textContent='🟢 Online';
+ $('inboxBox').innerHTML='';
+ let saved=JSON.parse(localStorage.getItem('inbox:'+name)||'[]');
+ if(!saved.length)addInboxBubble(name,'Assalam o Alaikum! 👋',false);
+ saved.forEach(m=>addInboxBubble(m[0],m[1],m[0]==(user&&user.name)));
+ $('inboxBox').scrollTop=$('inboxBox').scrollHeight;
+}
+function sendInboxMsg(){
+ let text=$('inboxInput').value.trim();if(!text||!inboxUser)return;
+ let name=user?user.name:'Guest';
+ addInboxBubble(name,text,true);saveInbox(name,text);
+ $('inboxInput').value='';
+ let target=inboxUser;
+ setTimeout(()=>{
+  if(inboxUser!=target)return;
+  let reply='Theek hai, samajh gaya 👍';
+  addInboxBubble(target,reply,false);saveInbox(target,reply);
+ },1000);
+}
+async function toggleInboxVoice(){
+ if(inboxRecorder&&inboxRecorder.state=='recording'){inboxRecorder.stop();return}
+ try{
+  let stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  inboxRecorder=new MediaRecorder(stream);inboxVoiceChunks=[];
+  inboxRecorder.ondataavailable=e=>inboxVoiceChunks.push(e.data);
+  inboxRecorder.onstop=()=>{
+   stream.getTracks().forEach(t=>t.stop());
+   $('inboxMicBtn').classList.remove('rec');$('inboxMicBtn').textContent='🎤';$('inboxVoiceMsg').textContent='';
+   let url=URL.createObjectURL(new Blob(inboxVoiceChunks,{type:'audio/webm'}));
+   let d=document.createElement('div');d.className='bubble me';
+   d.innerHTML='<b>'+esc(user?user.name:'Guest')+'</b><br>🎤 Voice message<br><audio controls src="'+url+'"></audio>';
+   $('inboxBox').appendChild(d);$('inboxBox').scrollTop=$('inboxBox').scrollHeight;
+   saveInbox(user?user.name:'Guest','🎤 Voice message');
+   let target=inboxUser;
+   setTimeout(()=>{if(inboxUser==target){addInboxBubble(target,'Voice message mil gaya 🎤👍',false);saveInbox(target,'Voice message mil gaya 🎤👍')}},1200);
+  };
+  inboxRecorder.start();
+  $('inboxMicBtn').classList.add('rec');$('inboxMicBtn').textContent='⏹';
+  $('inboxVoiceMsg').textContent='🔴 Recording voice... press the red button to send';
+ }catch(e){$('inboxVoiceMsg').textContent='Mic is blocked. Press Allow for microphone.'}
+}
+async function startCall(type){
+ if(!inboxUser)return;
+ endCall(false);
+ $('callBox').style.display='block';
+ $('callTitle').textContent=(type=='video'?'📹 Video Call: ':'📞 Audio Call: ')+inboxUser;
+ $('callInfo').textContent='📞 Calling '+inboxUser+'... Ringing...';
+ addInboxBubble('System',(type=='video'?'📹 Video call':'📞 Audio call')+' started with '+inboxUser,false);
+ if(type=='video'){
+  try{
+   callStream=await navigator.mediaDevices.getUserMedia({video:true,audio:true});
+   $('callVideo').srcObject=callStream;$('callVideo').style.display='block';
+  }catch(e){$('callInfo').textContent='📷 Camera is blocked. Press Allow for camera and microphone.'}
+ }
+ let target=inboxUser;
+ callTimeout=setTimeout(()=>{
+  if(inboxUser!=target||$('callBox').style.display=='none')return;
+  callSeconds=0;
+  $('callInfo').textContent='✅ Connected with '+target+' • 00:00';
+  addInboxBubble(target,'Assalam o Alaikum, awaz aa rahi hai? 📞',false);
+  callTimer=setInterval(()=>{
+   callSeconds++;
+   let m=String(Math.floor(callSeconds/60)).padStart(2,'0'),s=String(callSeconds%60).padStart(2,'0');
+   $('callInfo').textContent='✅ Connected with '+target+' • '+m+':'+s;
+  },1000);
+ },2000);
+}
+function endCall(showMsg){
+ if(callTimeout){clearTimeout(callTimeout);callTimeout=null}
+ if(callTimer){clearInterval(callTimer);callTimer=null}
+ if(callStream){callStream.getTracks().forEach(t=>t.stop());callStream=null}
+ let box=$('callBox');if(box)box.style.display='none';
+ let video=$('callVideo');if(video){video.srcObject=null;video.style.display='none'}
+ if(showMsg&&inboxUser)addInboxBubble('System','📞 Call ended',false);
 }
 function drawGifts(){
  if(!$('giftShop'))return;
@@ -705,7 +838,7 @@ function showUser(){
  +'<br>📱 Phone Code: <b>'+byCode(user.phone)[4]+' '+byCode(user.phone)[1]+'</b><div class="big">🛂 Passport Stamps ('+stamps.length+')</div>'
  +(stamps.length?stamps.map(s=>'<div class="stamp"><img src="https://flagcdn.com/w160/'+s[0]+'.png"> '+s[1]+' ✔ '+s[2]+'</div>').join(''):'No stamp yet. Enter a country!');
  $('myVisas').innerHTML=visas.length?visas.map(c=>'<img src="https://flagcdn.com/w160/'+c+'.png" width="42"> '+byCode(c)[1]+' 🛂').join('<br>'):'No visa yet';
- draw();drawWallet();drawVideos();drawProfile();drawGifts();
+ draw();drawWallet();drawVideos();drawProfile();drawGifts();drawInbox();
 }
 function saveUser(){
  user={name:$('wname').value.trim()||'Player',orig:$('worig').value,origCity:$('worigcity').value,res:$('wres').value,resCity:$('wrescity').value,phone:$('wphone').value};
