@@ -38,8 +38,11 @@ h1{font-size:28px;margin:8px 0 14px;text-align:center}
 .joinbtn{width:100%;background:#10265c;border:2px solid #ffc400;border-radius:12px;padding:15px;font-size:17px;font-weight:bold;color:#fff;margin:10px 0;cursor:pointer}
 #liveBox{display:none;background:linear-gradient(135deg,#4a0000,#1a0033);border:2px solid #d50000;border-radius:16px;padding:16px;margin:10px 0;text-align:center}
 .giftbtn{background:#10265c;color:#fff;border:2px solid #ffc400;border-radius:14px;padding:12px 10px;font-size:16px;font-weight:bold;cursor:pointer;margin:5px}
-nav{position:fixed;left:0;right:0;bottom:0;background:#071233;display:flex;justify-content:space-around;padding:13px 4px;border-top:1px solid #1c3a7a;z-index:9}
-nav button{background:none;border:0;color:#fff;font-size:13px;cursor:pointer}
+.wrow{display:flex;justify-content:space-between;background:#081a44;border-radius:12px;padding:13px 16px;margin:8px 0;font-weight:bold;text-align:left}
+.wbox2 label{display:block;text-align:left;font-weight:bold;margin-top:12px}
+.wbox2 input,.wbox2 select{width:100%;padding:14px;border-radius:12px;border:0;font-size:16px;margin:6px 0}
+nav{position:fixed;left:0;right:0;bottom:0;background:#071233;display:flex;justify-content:space-around;padding:13px 2px;border-top:1px solid #1c3a7a;z-index:9}
+nav button{background:none;border:0;color:#fff;font-size:12px;cursor:pointer}
 .page{display:none}.page.on{display:block}
 .box{background:#0d2b6b;border-radius:16px;padding:20px;text-align:center;margin-bottom:14px}
 .big{font-size:22px;font-weight:bold;margin:10px 0}
@@ -63,7 +66,7 @@ nav button{background:none;border:0;color:#fff;font-size:13px;cursor:pointer}
 #chatBox{background:#081a44;border:2px solid #1c3a7a;border-radius:16px;padding:14px;height:300px;overflow-y:auto;margin-bottom:12px}
 .bubble{background:#10265c;border-radius:14px;padding:10px 13px;margin:8px 0;max-width:85%;line-height:1.45}
 .bubble.me{background:#005c4b;margin-left:auto}
-.bubble.gift{background:#4a2c00;border:1px solid #ffc400;max-width:100%}
+.bubble.gift{background:#4a2c00;border:1px solid #ffc400;max-width:100%;text-align:center;font-size:17px}
 .bubble b{color:#ffc400}
 .bubble audio{width:220px;max-width:100%;margin-top:6px}
 .chatbar{display:flex;gap:8px;margin-bottom:20px}
@@ -138,10 +141,10 @@ nav button{background:none;border:0;color:#fff;font-size:13px;cursor:pointer}
 <div id="liveBox">
 <div class="big">🔴 LIVE</div>
 <p id="liveInfo">👁️ 0 viewers</p>
-<p class="msg" id="liveEarn">🎁 Host earnings: 0 coins</p>
-<button class="giftbtn" onclick="sendGift('🌹 Rose',100)">🌹 Rose<br>100</button>
-<button class="giftbtn" onclick="sendGift('🚗 Car',1000)">🚗 Car<br>1,000</button>
-<button class="giftbtn" onclick="sendGift('👑 Crown',10000)">👑 Crown<br>10,000</button>
+<p class="msg">🎁 Send a test gift</p>
+<button class="giftbtn" onclick="sendGift('🌹 Rose',100)">🌹 Rose</button>
+<button class="giftbtn" onclick="sendGift('🚗 Car',1000)">🚗 Car</button>
+<button class="giftbtn" onclick="sendGift('👑 Crown',10000)">👑 Crown</button>
 </div>
 <p class="msg">Write in any language. Text and voice both work.</p>
 <div id="chatBox"></div>
@@ -155,10 +158,34 @@ nav button{background:none;border:0;color:#fff;font-size:13px;cursor:pointer}
 
 <div id="jobs" class="page">
 <div class="big">💼 Hosting Jobs</div>
-<p class="msg">Apply for any country or state. Unlimited hosts.<br>Gift share: 70% Host, 15% State Owner, 8% Country Owner, 7% Game Owner.</p>
+<p class="msg">Apply for any country or state. Unlimited hosts.</p>
 <div class="box"><div class="big">🎤 My Applications</div><div id="myJobs">No application yet</div></div>
 <input class="search" id="jobSearch" placeholder="🔍 Search state, e.g. Punjab" oninput="drawJobs()">
 <div id="jobsList"></div>
+</div>
+
+<div id="wallet" class="page">
+<div class="big">👛 My Wallet (Private)</div>
+<p class="msg">Only you can see this. Rate: 10,000 gift coins = $10</p>
+<div class="box">
+<div class="wrow"><span>🎤 Host earnings</span><span id="wHost">0</span></div>
+<div class="wrow"><span>👑 State Owner</span><span id="wState">0</span></div>
+<div class="wrow"><span>🌍 Country Owner</span><span id="wCountry">0</span></div>
+<div class="wrow"><span>🎮 Game Owner</span><span id="wGame">0</span></div>
+<div class="wrow"><span>💰 Total gift coins</span><span id="wTotal">0</span></div>
+<div class="big" id="wDollars">$0</div>
+</div>
+<div class="box wbox2">
+<div class="big">💸 Withdraw (Test)</div>
+<p>Minimum withdraw: $10</p>
+<label>Amount in $</label><input id="wdAmount" type="number" value="10">
+<label>Method</label>
+<select id="wdMethod"><option>Easypaisa</option><option>JazzCash</option><option>Bank</option><option>PayPal</option></select>
+<label>Account number / ID</label><input id="wdAccount" placeholder="Write account number">
+<button class="buy" onclick="requestWithdraw()">💸 Request Withdraw</button>
+<div class="msg" id="wdMsg"></div>
+</div>
+<div class="box"><div class="big">📋 Withdraw Requests</div><div id="wdList">No request yet</div></div>
 </div>
 
 <div id="offers" class="page"><div class="box"><div class="big">🔥 Offers</div><p>Everything is FREE for Owner 👑</p><button class="buy" onclick="addCoins(5000)">Get FREE 5000 Coins</button></div></div>
@@ -175,6 +202,7 @@ nav button{background:none;border:0;color:#fff;font-size:13px;cursor:pointer}
 <nav>
 <button onclick="stopLive();go('home')">🏠 Home</button>
 <button onclick="stopLive();go('jobs');drawJobs()">💼 Jobs</button>
+<button onclick="stopLive();go('wallet');drawWallet()">👛 Wallet</button>
 <button onclick="stopLive();go('offers')">🔥 Offers</button>
 <button onclick="stopLive();go('spin')">🎡 Spin</button>
 <button onclick="stopLive();go('visa')">🛂 Visa</button>
@@ -187,8 +215,10 @@ let visas=JSON.parse(localStorage.getItem('visas')||'[]');
 let stamps=JSON.parse(localStorage.getItem('stamps')||'[]');
 let stateOwners=JSON.parse(localStorage.getItem('stateOwners')||'{}');
 let applications=JSON.parse(localStorage.getItem('applications')||'[]');
+let wallet=JSON.parse(localStorage.getItem('wallet')||'{"host":0,"state":0,"country":0,"game":0}');
+let withdraws=JSON.parse(localStorage.getItem('withdraws')||'[]');
 let chatRoom='',chatBack='home',recorder=null,voiceChunks=[];
-let liveTimer=null,viewers=0,liveEarn=0;
+let liveTimer=null,viewers=0;
 const INFO={pk:['Urdu','+92'],af:['Pashto','+93'],ae:['Arabic','+971'],sa:['Arabic','+966'],in:['Hindi','+91'],gb:['English','+44'],us:['English','+1'],au:['English','+61'],ca:['English','+1'],bd:['Bengali','+880'],cn:['Chinese','+86'],jp:['Japanese','+81'],de:['German','+49'],fr:['French','+33'],qa:['Arabic','+974'],kw:['Arabic','+965'],om:['Arabic','+968'],tr:['Turkish','+90'],ir:['Persian','+98'],iq:['Arabic','+964'],eg:['Arabic','+20'],np:['Nepali','+977'],lk:['Sinhala','+94'],my:['Malay','+60'],id:['Indonesian','+62'],th:['Thai','+66'],kr:['Korean','+82'],ru:['Russian','+7'],it:['Italian','+39'],es:['Spanish','+34'],pt:['Portuguese','+351'],nl:['Dutch','+31'],ch:['German','+41'],se:['Swedish','+46'],no:['Norwegian','+47'],dk:['Danish','+45'],nz:['English','+64'],sg:['English','+65']};
 let countries=[['pk','Pakistan','Urdu',0,'+92'],['af','Afghanistan','Pashto',0,'+93'],['ae','United Arab Emirates','Arabic',0,'+971'],['sa','Saudi Arabia','Arabic',0,'+966'],['in','India','Hindi',0,'+91'],['gb','United Kingdom','English',0,'+44'],['us','United States','English',0,'+1'],['au','Australia','English',0,'+61']];
 const STATES={
@@ -213,6 +243,41 @@ function save(){$('coins').textContent=coins.toLocaleString();localStorage.setIt
 function addCoins(n){coins+=n;save();alert('+'+n+' coins received 🪙')}
 function buyCoins(){addCoins(10000)}
 function go(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));$(id).classList.add('on');window.scrollTo(0,0)}
+function drawWallet(){
+ let total=wallet.host+wallet.state+wallet.country+wallet.game;
+ $('wHost').textContent=wallet.host.toLocaleString()+' coins';
+ $('wState').textContent=wallet.state.toLocaleString()+' coins';
+ $('wCountry').textContent=wallet.country.toLocaleString()+' coins';
+ $('wGame').textContent=wallet.game.toLocaleString()+' coins';
+ $('wTotal').textContent=total.toLocaleString()+' coins';
+ $('wDollars').textContent='$'+(total/1000).toFixed(2);
+ $('dollars').textContent=(total/1000).toFixed(2);
+ $('wdList').innerHTML=withdraws.length?withdraws.map((w,i)=>
+  '<p>💸 $'+w[0]+' • '+w[1]+' • '+esc(w[2])+' • '
+  +(w[3]=='Approved'?'<span class="verified">✔ Approved</span>':'<span class="pending">⏳ Pending</span>')
+  +(w[3]=='Pending'?' <button class="chat" onclick="approveWithdraw('+i+')">👑 Approve</button>':'')+'</p>'
+ ).join(''):'No request yet';
+}
+function requestWithdraw(){
+ let amount=+$('wdAmount').value,method=$('wdMethod').value,account=$('wdAccount').value.trim();
+ let total=wallet.host+wallet.state+wallet.country+wallet.game;
+ if(amount<10){$('wdMsg').textContent='Minimum withdraw is $10';return}
+ if(total<amount*1000){$('wdMsg').textContent='Not enough gift coins. You need '+(amount*1000).toLocaleString()+' coins. Send Crown gift in Live to test.';return}
+ if(!account){$('wdMsg').textContent='Write account number first';return}
+ let need=amount*1000;
+ ['host','state','country','game'].forEach(k=>{let take=Math.min(wallet[k],need);wallet[k]-=take;need-=take});
+ localStorage.setItem('wallet',JSON.stringify(wallet));
+ withdraws.push([amount,method,account,'Pending']);
+ localStorage.setItem('withdraws',JSON.stringify(withdraws));
+ $('wdMsg').textContent='✅ Withdraw request sent to Owner. Status: Pending';
+ drawWallet();
+}
+function approveWithdraw(i){
+ withdraws[i][3]='Approved';
+ localStorage.setItem('withdraws',JSON.stringify(withdraws));
+ drawWallet();
+ alert('✔ Withdraw approved (test). Real money needs bank/payment system.');
+}
 function isHostHere(){
  let parts=chatRoom.split(' - ');
  if(parts.length<2)return user&&user.owner;
@@ -229,11 +294,10 @@ function requestJoin(){
  setTimeout(()=>addBubble('Host','Request received! Host will accept you soon 👍',false),900);
 }
 function startLive(){
- viewers=12;liveEarn=0;
+ viewers=12;
  $('liveBox').style.display='block';
  $('liveArea').innerHTML='<button class="livebtn" onclick="stopLive();drawLiveArea()">⏹ End Live</button>';
  $('liveInfo').textContent='👁️ '+viewers+' viewers • Host: '+(user?user.name:'Guest');
- $('liveEarn').textContent='🎁 Host earnings: 0 coins';
  addBubble('System','🔴 LIVE started in '+chatRoom+'!',false);
  liveTimer=setInterval(()=>{
   viewers+=Math.floor(Math.random()*15)+1;
@@ -245,18 +309,15 @@ function stopLive(){
  let box=$('liveBox');if(box)box.style.display='none';
 }
 function sendGift(gift,amount){
- let host=Math.floor(amount*70/100),state=Math.floor(amount*15/100),
-     country=Math.floor(amount*8/100),game=amount-host-state-country;
- liveEarn+=host;coins+=host;save();
- $('liveEarn').textContent='🎁 Host earnings: '+liveEarn.toLocaleString()+' coins';
+ wallet.host+=Math.floor(amount*70/100);
+ wallet.state+=Math.floor(amount*15/100);
+ wallet.country+=Math.floor(amount*8/100);
+ wallet.game+=amount-Math.floor(amount*70/100)-Math.floor(amount*15/100)-Math.floor(amount*8/100);
+ localStorage.setItem('wallet',JSON.stringify(wallet));
  let names=['Ahmed 🇦🇪','Sara 🇮🇳','Ali 🇵🇰','Fatima 🇸🇦'];
  let sender=names[Math.floor(Math.random()*names.length)];
  let d=document.createElement('div');d.className='bubble gift';
- d.innerHTML='<b>'+sender+'</b> sent '+gift+' ('+amount.toLocaleString()+' coins) 🎁<br>'
-  +'🎤 Host 70%: <b>'+host.toLocaleString()+'</b><br>'
-  +'👑 State Owner 15%: '+state.toLocaleString()+'<br>'
-  +'🌍 Country Owner 8%: '+country.toLocaleString()+'<br>'
-  +'🎮 Game Owner 7%: '+game.toLocaleString();
+ d.innerHTML='<b>'+sender+'</b> sent '+gift+' 🎁';
  $('chatBox').appendChild(d);
  $('chatBox').scrollTop=$('chatBox').scrollHeight;
 }
@@ -476,7 +537,7 @@ function showUser(){
   +'<div class="big">🛂 Passport Stamps ('+stamps.length+')</div>'
   +(stamps.length?stamps.map(s=>'<div class="stamp"><img src="https://flagcdn.com/w160/'+s[0]+'.png"> '+s[1]+' ✔ '+s[2]+'</div>').join(''):'No stamp yet. Enter a country!');
  $('myVisas').innerHTML=visas.length?visas.map(c=>'<img src="https://flagcdn.com/w160/'+c+'.png" width="42"> '+byCode(c)[1]+' 🛂').join('<br>'):'No visa yet';
- draw();
+ draw();drawWallet();
 }
 function saveUser(){
  user={name:$('wname').value.trim()||'Player',orig:$('worig').value,res:$('wres').value,phone:$('wphone').value};
