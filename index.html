@@ -39,8 +39,8 @@ nav button{background:none;border:0;color:#fff;font-size:14px;cursor:pointer}
 .msg{color:#9fd8ff;min-height:24px;margin:10px}
 .passport{background:linear-gradient(135deg,#123a8a,#081a44);border:2px solid #ffc400;border-radius:18px;padding:22px;text-align:left;line-height:1.9}
 .passport img{width:42px;height:30px;object-fit:cover;border-radius:5px;vertical-align:-8px}
-#welcome{position:fixed;inset:0;background:rgba(0,0,10,.94);display:none;align-items:center;justify-content:center;z-index:99;padding:18px;overflow:auto}
-.wbox{background:#0d2b6b;border:2px solid #ffc400;border-radius:20px;padding:24px;width:100%;max-width:420px;text-align:center}
+#welcome{position:fixed;inset:0;background:rgba(0,0,10,.94);display:none;align-items:flex-start;justify-content:center;z-index:99;padding:18px;overflow:auto}
+.wbox{background:#0d2b6b;border:2px solid #ffc400;border-radius:20px;padding:24px;width:100%;max-width:420px;text-align:center;margin:auto}
 .wbox h2{color:#ffc400;margin-bottom:6px}
 .wbox label{display:block;text-align:left;font-weight:bold;margin-top:12px}
 .wbox input,.wbox select{width:100%;padding:14px;border-radius:12px;border:0;font-size:16px;margin:6px 0}
@@ -67,12 +67,12 @@ nav button{background:none;border:0;color:#fff;font-size:14px;cursor:pointer}
 <div id="formUp">
 <label>👤 Tumhara Naam</label>
 <input id="wname" placeholder="Apna naam likho">
-<label>🇵🇰 Original Country (asal mulk)</label>
+<label>🌍 Original Country (asal mulk)</label>
 <select id="worig" onchange="wflag1.src='https://flagcdn.com/w160/'+this.value+'.png'"></select>
 <img id="wflag1" src="https://flagcdn.com/w160/pk.png">
 <label>🏠 Residency Country (ab kahan rehte ho)</label>
 <select id="wres" onchange="wflag2.src='https://flagcdn.com/w160/'+this.value+'.png'"></select>
-<img id="wflag2" src="https://flagcdn.com/w160/pk.png">
+<img id="wflag2" src="https://flagcdn.com/w160/ae.png">
 <label>📱 Phone Code</label>
 <select id="wphone"></select>
 <button class="buy" onclick="saveUser()">✅ Sign Up - Start Game</button>
@@ -100,13 +100,15 @@ nav button{background:none;border:0;color:#fff;font-size:14px;cursor:pointer}
 
 <div id="home" class="page on">
 <input class="search" id="search" placeholder="🔍 Search country" oninput="draw()">
+<div class="msg" id="count"></div>
 <div id="list"></div>
 </div>
 <div id="offers" class="page"><div class="box"><div class="big">🔥 Offers</div><p>Owner ke liye sab FREE hai 👑</p><button class="buy" onclick="addCoins(5000)">FREE 5000 Coins Lo</button></div></div>
 <div id="spin" class="page"><div class="box"><div class="big">🎡 Spin</div><div class="big" id="spinResult">?</div><div class="msg" id="spinMsg"></div><button class="buy" onclick="doSpin()">Spin Karo</button></div></div>
 <div id="visa" class="page">
 <div class="passport" id="passport"></div>
-<div class="box"><div class="big">🛂 Visa</div><p>Original aur Residency mulk me entry FREE hai.<br>Baqi mulkon ke liye visa lagega.</p><div class="msg" id="visaMsg"></div></div>
+<div class="box"><div class="big">🛂 My Visas</div><div id="myVisas">Abhi koi visa nahi</div>
+<p>Original aur Residency mulk me entry FREE hai.<br>USA UK Australia Europe ka visa mehnga hai.</p></div>
 </div>
 <div id="quiz" class="page"><div class="box"><div class="big">🧠 Quiz</div><p>Pakistan ki language kya hai?</p><div class="msg" id="quizMsg"></div>
 <button class="chat" onclick="quiz(1)">Urdu</button> <button class="chat" onclick="quiz(0)">English</button> <button class="chat" onclick="quiz(0)">Pashto</button></div></div>
@@ -122,23 +124,16 @@ nav button{background:none;border:0;color:#fff;font-size:14px;cursor:pointer}
 
 <script>
 let coins=+(localStorage.getItem('coins')||10000);
-const countries=[
-['pk','Pakistan','Urdu',0,'PKR',280,'+92'],['af','Afghanistan','Pashto',3233,'AFN',70,'+93'],
-['ae','UAE','Arabic',8500,'AED',3.67,'+971'],['sa','Saudi Arabia','Arabic',9200,'SAR',3.75,'+966'],
-['in','India','Hindi',6100,'INR',83,'+91'],['bd','Bangladesh','Bengali',2900,'BDT',110,'+880'],
-['gb','England','English',15000,'GBP',0.79,'+44'],['us','America','English',20000,'USD',1,'+1'],
-['ca','Canada','English',14000,'CAD',1.36,'+1'],['tr','Turkey','Turkish',7800,'TRY',32,'+90'],
-['cn','China','Chinese',16000,'CNY',7.2,'+86'],['jp','Japan','Japanese',15500,'JPY',155,'+81'],
-['au','Australia','English',13500,'AUD',1.5,'+61'],['de','Germany','German',14500,'EUR',0.92,'+49'],
-['fr','France','French',14800,'EUR',0.92,'+33'],['it','Italy','Italian',13200,'EUR',0.92,'+39'],
-['es','Spain','Spanish',12100,'EUR',0.92,'+34'],['ru','Russia','Russian',9900,'RUB',90,'+7'],
-['br','Brazil','Portuguese',8700,'BRL',5.1,'+55'],['eg','Egypt','Arabic',4600,'EGP',48,'+20'],
-['qa','Qatar','Arabic',11800,'QAR',3.64,'+974'],['kw','Kuwait','Arabic',12500,'KWD',0.31,'+965'],
-['my','Malaysia','Malay',6900,'MYR',4.7,'+60'],['id','Indonesia','Indonesian',6400,'IDR',16000,'+62'],
-['th','Thailand','Thai',7200,'THB',36,'+66'],['sg','Singapore','English',15200,'SGD',1.35,'+65'],
-['kr','South Korea','Korean',13800,'KRW',1360,'+82'],['nz','New Zealand','English',12900,'NZD',1.64,'+64'],
-['lk','Sri Lanka','Sinhala',3400,'LKR',300,'+94'],['np','Nepal','Nepali',3100,'NPR',133,'+977']
+let visas=JSON.parse(localStorage.getItem('visas')||'[]');
+let countries=[
+['pk','Pakistan','Urdu',0,'+92'],['af','Afghanistan','Pashto',3233,'+93'],
+['ae','UAE','Arabic',8500,'+971'],['sa','Saudi Arabia','Arabic',9200,'+966'],
+['in','India','Hindi',6100,'+91'],['gb','England','English',15000,'+44'],
+['us','America','English',20000,'+1'],['au','Australia','English',13500,'+61']
 ];
+const high=['us','gb','au','ca','de','fr','ch','nl','se','no','dk','nz','jp','sg'];
+const medium=['ae','sa','qa','kw','it','es','pt','ie','fi','be','at','kr','cn','tr','my','th'];
+function priceOf(c){return c=='pk'?0:high.includes(c)?50000:medium.includes(c)?15000:5000}
 const $=id=>document.getElementById(id);
 const byCode=c=>countries.find(x=>x[0]==c)||countries[0];
 let user=JSON.parse(localStorage.getItem('user')||'null');
@@ -147,34 +142,51 @@ function save(){$('coins').textContent=coins;localStorage.setItem('coins',coins)
 function addCoins(n){coins+=n;save();alert('+'+n+' coins mil gaye 🪙')}
 function buyCoins(){addCoins(10000)}
 function go(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));$(id).classList.add('on');window.scrollTo(0,0)}
+function buyVisa(code,name){
+ if(user&&user.owner){alert('👑 Owner ke liye '+name+' ka visa FREE hai');return}
+ let p=priceOf(code);
+ if(coins<p){alert('Coins kam hain! Visa '+p.toLocaleString()+' coins ka hai, tumhare paas '+coins.toLocaleString()+' hain');return}
+ coins-=p;visas.push(code);localStorage.setItem('visas',JSON.stringify(visas));save();
+ alert('🛂 '+name+' ka visa mil gaya! Stamp lag gaya ✅');draw();showUser();
+}
 function draw(){
  let q=$('search').value.toLowerCase();$('list').innerHTML='';
- countries.filter(c=>c[1].toLowerCase().includes(q)).forEach(c=>{
+ let shown=countries.filter(c=>c[1].toLowerCase().includes(q));
+ $('count').textContent='🌍 Total '+countries.length+' mulk hain';
+ shown.slice(0,60).forEach(c=>{
   let d=document.createElement('div');d.className='card';
   let mine=user&&(c[0]==user.orig||c[0]==user.res);
+  let hasVisa=visas.includes(c[0]);
   let tag=c[0]==(user&&user.orig)?'<p class="free">✔ Original Country - Entry FREE</p>'
         :c[0]==(user&&user.res)?'<p class="free">🏠 Residency - Entry FREE</p>'
-        :'<p class="price">Starting Price: $'+c[3].toLocaleString()+' = '+Math.round(c[3]*c[5]).toLocaleString()+' '+c[4]+'</p>';
+        :hasVisa?'<p class="free">🛂 Visa hai - Entry FREE</p>'
+        :'<p class="price">Visa: 🪙 '+priceOf(c[0]).toLocaleString()+' coins</p>';
+  let btn=mine||hasVisa?'Entry FREE':'Buy Visa';
   let right=c[0]=='pk'
    ?'<div><p>Our Home</p><p>👑 Owner: FREE</p>'+tag+'<button class="chat" onclick="alert(\'Pakistan Chat me welcome! 🇵🇰\')">💬 Enter Chat</button></div><button class="green">Not for Sale</button>'
-   :'<div>'+tag+'<button class="chat" onclick="alert(\''+c[1]+' Chat me welcome!\')">💬 Enter Chat</button></div><button class="green" onclick="alert(\''+(mine?'Entry FREE hai ✅':'Visa lagega 🛂 Owner ke liye FREE 👑')+'\')">'+(mine?'Entry FREE':'Buy FREE')+'</button>';
-  d.innerHTML='<img src="https://flagcdn.com/w160/'+c[0]+'.png"><div><h3>'+c[1]+'</h3><p>Language: '+c[2]+'</p>'+right+'</div>';
+   :'<div>'+tag+'<button class="chat" onclick="alert(\''+c[1].replace(/'/g,'')+' Chat me welcome!\')">💬 Enter Chat</button></div><button class="green" onclick="'+(mine||hasVisa?'alert(\'Entry FREE hai ✅\')':'buyVisa(\''+c[0]+'\',\''+c[1].replace(/'/g,'')+'\')')+'">'+btn+'</button>';
+  d.innerHTML='<img src="https://flagcdn.com/w160/'+c[0]+'.png" onerror="this.style.display=\'none\'"><div><h3>'+c[1]+'</h3><p>Language: '+c[2]+'</p>'+right+'</div>';
   $('list').appendChild(d);
  });
+ if(shown.length>60)$('list').innerHTML+='<div class="msg">Aur mulk dekhne ke liye upar Search me naam likho 🔍</div>';
 }
 function doSpin(){let i=0;let t=setInterval(()=>{let c=countries[Math.floor(Math.random()*countries.length)];
  $('spinResult').innerHTML='<img src="https://flagcdn.com/w160/'+c[0]+'.png" width="80"><br>'+c[1];
  if(++i>14){clearInterval(t);coins+=500;save();$('spinMsg').textContent='+500 coins mile 🪙'}},110)}
 function quiz(ok){if(ok){coins+=1000;save();$('quizMsg').textContent='Sahi jawab! 🎉 +1000 coins'}else $('quizMsg').textContent='Galat, phir try karo'}
-countries.forEach(c=>{
- ['worig','wres','wphone'].forEach(id=>{let o=document.createElement('option');o.value=c[0];
- o.textContent=id=='wphone'?c[6]+' '+c[1]:c[1];$(id).appendChild(o)});
-});
+function fillSelects(){
+ ['worig','wres','wphone'].forEach(id=>$(id).innerHTML='');
+ countries.forEach(c=>{
+  ['worig','wres','wphone'].forEach(id=>{let o=document.createElement('option');o.value=c[0];
+  o.textContent=id=='wphone'?c[4]+' '+c[1]:c[1];$(id).appendChild(o)});
+ });
+ $('worig').value='pk';$('wres').value='ae';$('wphone').value='ae';
+}
 function showTab(t){
  $('tabUp').className=t=='up'?'on':'';$('tabIn').className=t=='in'?'on':'';
  $('formUp').style.display=t=='up'?'block':'none';
  $('formIn').style.display=t=='in'?'block':'none';
- if(t=='in'&&user&&user.name)$('iname').value=user.name;
+ if(t=='in'&&user&&user.name)$('iname').value=user.name.replace('👑 ','');
 }
 function ownerLogin(){
  user={name:'👑 Owner',orig:'pk',res:'ae',phone:'ae',owner:true};
@@ -199,14 +211,27 @@ function showUser(){
   +'👤 Naam: <b>'+user.name+'</b> '+(v?'<span class="verified">✔ Verified</span>':'<span class="guest">Guest</span>')
   +'<br>Original: <img src="https://flagcdn.com/w160/'+o[0]+'.png"> <b>'+o[1]+'</b> - Entry FREE'
   +'<br>Residency: <img src="https://flagcdn.com/w160/'+r[0]+'.png"> <b>'+r[1]+'</b> - Entry FREE'
-  +'<br>📱 Phone Code: <b>'+byCode(user.phone)[6]+' '+byCode(user.phone)[1]+'</b>';
+  +'<br>📱 Phone Code: <b>'+byCode(user.phone)[4]+' '+byCode(user.phone)[1]+'</b>';
+ $('myVisas').innerHTML=visas.length?visas.map(c=>'<img src="https://flagcdn.com/w160/'+c+'.png" width="42"> '+byCode(c)[1]+' 🛂').join('<br>'):'Abhi koi visa nahi';
  draw();
 }
 function saveUser(){
  user={name:$('wname').value.trim()||'Player',orig:$('worig').value,res:$('wres').value,phone:$('wphone').value};
  localStorage.setItem('user',JSON.stringify(user));showUser();
 }
-draw();save();showUser();
+/* SAB MULK load karo */
+fetch('https://restcountries.com/v3.1/all?fields=name,cca2,languages,idd')
+.then(r=>r.json()).then(data=>{
+ countries=data.filter(c=>c.cca2).map(c=>[
+  c.cca2.toLowerCase(),c.name.common,
+  c.languages?Object.values(c.languages)[0]:'English',
+  0,(c.idd&&c.idd.root)?c.idd.root+((c.idd.suffixes&&c.idd.suffixes.length==1)?c.idd.suffixes[0]:''):'+'
+ ]).sort((a,b)=>a[1].localeCompare(b[1]));
+ let pk=countries.findIndex(c=>c[0]=='pk');
+ countries.unshift(countries.splice(pk,1)[0]);
+ fillSelects();draw();showUser();
+}).catch(()=>{fillSelects();draw();showUser()});
+fillSelects();draw();save();showUser();
 </script>
 </body>
 </html>
