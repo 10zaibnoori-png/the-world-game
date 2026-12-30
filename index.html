@@ -44,13 +44,23 @@ nav button{background:none;border:0;color:#fff;font-size:14px;cursor:pointer}
 .wbox label{display:block;text-align:left;font-weight:bold;margin-top:12px}
 .wbox input,.wbox select{width:100%;padding:14px;border-radius:12px;border:0;font-size:16px;margin:6px 0}
 .wbox img{width:70px;height:48px;object-fit:cover;border-radius:8px;margin:4px}
+.tabs{display:flex;gap:0;margin:16px 0 6px;border:2px solid #ffc400;border-radius:14px;overflow:hidden}
+.tabs button{flex:1;padding:15px;border:0;font-size:18px;font-weight:bold;cursor:pointer;background:#081a44;color:#fff}
+.tabs button.on{background:linear-gradient(#ffc400,#ff9d00);color:#000}
 </style>
 </head>
 <body>
 
 <div id="welcome"><div class="wbox">
 <h2>🌍 Welcome!</h2>
-<p>Sign up karo, phir game shuru hoga</p>
+<p>The World Game</p>
+
+<div class="tabs">
+<button id="tabUp" class="on" onclick="showTab('up')">Sign Up</button>
+<button id="tabIn" onclick="showTab('in')">Sign In</button>
+</div>
+
+<div id="formUp">
 <label>👤 Tumhara Naam</label>
 <input id="wname" placeholder="Apna naam likho">
 <label>🇵🇰 Original Country (asal mulk)</label>
@@ -61,7 +71,17 @@ nav button{background:none;border:0;color:#fff;font-size:14px;cursor:pointer}
 <img id="wflag2" src="https://flagcdn.com/w160/pk.png">
 <label>📱 Phone Code</label>
 <select id="wphone"></select>
-<button class="buy" onclick="saveUser()">✅ Start Game</button>
+<button class="buy" onclick="saveUser()">✅ Sign Up - Start Game</button>
+</div>
+
+<div id="formIn" style="display:none">
+<label>👤 Tumhara Naam</label>
+<input id="iname" placeholder="Apna naam likho">
+<div class="msg" id="inMsg"></div>
+<button class="buy" onclick="signIn()">✅ Sign In - Start Game</button>
+<p>Account nahi hai? Upar <b>Sign Up</b> dabao</p>
+</div>
+
 </div></div>
 
 <div class="wrap">
@@ -147,17 +167,30 @@ function doSpin(){let i=0;let t=setInterval(()=>{let c=countries[Math.floor(Math
  if(++i>14){clearInterval(t);coins+=500;save();$('spinMsg').textContent='+500 coins mile 🪙'}},110)}
 function quiz(ok){if(ok){coins+=1000;save();$('quizMsg').textContent='Sahi jawab! 🎉 +1000 coins'}else $('quizMsg').textContent='Galat, phir try karo'}
 
-/* NAYI SETTING: Original + Residency + Verified Badge */
 countries.forEach(c=>{
  ['worig','wres','wphone'].forEach(id=>{let o=document.createElement('option');o.value=c[0];
  o.textContent=id=='wphone'?c[6]+' '+c[1]:c[1];$(id).appendChild(o)});
 });
+
+/* NAYI SETTING: Sign Up / Sign In side by side */
+function showTab(t){
+ $('tabUp').className=t=='up'?'on':'';$('tabIn').className=t=='in'?'on':'';
+ $('formUp').style.display=t=='up'?'block':'none';
+ $('formIn').style.display=t=='in'?'block':'none';
+ if(t=='in'&&user&&user.name)$('iname').value=user.name;
+}
+function signIn(){
+ if(!user||!user.orig){$('inMsg').textContent='Account nahi hai, pehle Sign Up karo';showTab('up');return}
+ if($('iname').value.trim().toLowerCase()!=user.name.toLowerCase()){
+  $('inMsg').textContent='Naam galat hai, wohi naam likho jo Sign Up par likha tha';return}
+ showUser();
+}
 function showUser(){
  if(!user||!user.orig){$('welcome').style.display='flex';return}
  $('welcome').style.display='none';
  let o=byCode(user.orig),r=byCode(user.res),v=isVerified();
  $('profile').style.display='block';
- $('profile').innerHTML='<button onclick="welcome.style.display=\'flex\'">Change</button>'
+ $('profile').innerHTML='<button onclick="welcome.style.display=\'flex\';showTab(\'up\')">Change</button>'
   +user.name+' '+(v?'<span class="verified">✔ Verified</span>':'<span class="guest">Guest</span>')
   +'<br><img src="https://flagcdn.com/w160/'+o[0]+'.png"> '+o[1]
   +' &nbsp; 🏠 <img src="https://flagcdn.com/w160/'+r[0]+'.png"> '+r[1];
