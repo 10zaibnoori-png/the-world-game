@@ -13,7 +13,7 @@ h1{font-size:28px;margin:8px 0 14px;text-align:center}
 .globe{width:190px;height:190px;border-radius:50%;background-color:#1a5fb4;background-image:url('https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/textures/planets/earth_atmos_2048.jpg');background-repeat:repeat-x;background-size:auto 100%;animation:spin 16s linear infinite;box-shadow:inset -35px -15px 45px rgba(0,0,0,.85),inset 18px 12px 30px rgba(255,255,255,.25),0 0 45px rgba(50,140,255,.85)}
 @keyframes spin{from{background-position:0 0}to{background-position:-380px 0}}
 .bar{background:#10265c;border-radius:12px;padding:13px 16px;display:flex;justify-content:space-between;font-weight:bold;font-size:15px}
-.profile{background:#10265c;border:1px solid #ffc400;border-radius:12px;padding:11px 16px;font-weight:bold;margin-bottom:12px}
+.profile{background:#10265c;border:1px solid #ffc400;border-radius:12px;padding:11px 16px;font-weight:bold;margin-bottom:12px;cursor:pointer}
 .profile img{width:34px;height:24px;object-fit:cover;border-radius:4px;vertical-align:-6px}
 .profile button{float:right;background:#ffc400;border:0;padding:7px 14px;border-radius:18px;font-weight:bold;cursor:pointer}
 .verified{color:#00e676}.guest{color:#ffab40}
@@ -41,7 +41,7 @@ h1{font-size:28px;margin:8px 0 14px;text-align:center}
 .giftbtn{background:#10265c;color:#fff;border:2px solid #ffc400;border-radius:14px;padding:12px 10px;font-size:16px;font-weight:bold;cursor:pointer;margin:5px}
 .wrow{display:flex;justify-content:space-between;background:#081a44;border-radius:12px;padding:13px 16px;margin:8px 0;font-weight:bold;text-align:left}
 .wbox2 label{display:block;text-align:left;font-weight:bold;margin-top:12px}
-.wbox2 input,.wbox2 select{width:100%;padding:14px;border-radius:12px;border:0;font-size:16px;margin:6px 0}
+.wbox2 input,.wbox2 select,.wbox2 textarea{width:100%;padding:14px;border-radius:12px;border:0;font-size:16px;margin:6px 0}
 .vcard{background:#0d2b6b;border:2px solid #1c3a7a;border-radius:16px;padding:14px;margin-bottom:16px;text-align:left}
 .vcard video{width:100%;max-height:520px;border-radius:12px;background:#000;margin:10px 0}
 .vcard img{width:42px;height:30px;object-fit:cover;border-radius:5px;vertical-align:-8px}
@@ -49,8 +49,11 @@ h1{font-size:28px;margin:8px 0 14px;text-align:center}
 .sharebtn{background:#00c853;color:#fff;border:0;border-radius:20px;padding:11px 15px;font-size:16px;font-weight:bold;cursor:pointer;margin:6px 4px 0 0}
 .allbtn{background:#ffc400;color:#000;border:0;border-radius:20px;padding:12px 16px;font-size:16px;font-weight:bold;cursor:pointer;margin:10px 4px 0 0}
 .vcomment{background:#081a44;border-radius:12px;padding:9px 12px;margin:7px 0}
+.avatar{width:120px;height:120px;border-radius:50%;object-fit:cover;border:4px solid #ffc400;background:#10265c}
+.stats{display:flex;justify-content:space-around;text-align:center;margin:16px 0}
+.stats b{font-size:22px;color:#ffc400}
 nav{position:fixed;left:0;right:0;bottom:0;background:#071233;display:flex;justify-content:space-around;padding:13px 2px;border-top:1px solid #1c3a7a;z-index:9}
-nav button{background:none;border:0;color:#fff;font-size:11px;cursor:pointer}
+nav button{background:none;border:0;color:#fff;font-size:10px;cursor:pointer}
 .page{display:none}.page.on{display:block}
 .box{background:#0d2b6b;border-radius:16px;padding:20px;text-align:center;margin-bottom:14px}
 .big{font-size:22px;font-weight:bold;margin:10px 0}
@@ -112,7 +115,7 @@ nav button{background:none;border:0;color:#fff;font-size:11px;cursor:pointer}
 <h1>🌐 The World Game</h1>
 <div class="globe-box"><div class="globe"></div></div>
 <div class="authbar"><button onclick="welcome.style.display='flex';showTab('up')">Sign Up</button><button onclick="welcome.style.display='flex';showTab('in')">Sign In</button></div>
-<div class="profile" id="profile" style="display:none"></div>
+<div class="profile" id="profile" style="display:none" onclick="go('profilePage');drawProfile()"></div>
 <div class="bar"><span>🪙 <span id="coins">10000</span></span><span>💵 $<span id="dollars">0</span></span><span>👑 Owner - All Free</span></div>
 <button class="buy" onclick="buyCoins()">🪙 Buy Coins</button>
 
@@ -147,6 +150,36 @@ nav button{background:none;border:0;color:#fff;font-size:11px;cursor:pointer}
 <div class="big" id="videoFeedTitle">📺 Videos</div><div id="videoFeed"></div>
 </div>
 
+<div id="profilePage" class="page">
+<div class="box">
+<img id="pAvatar" class="avatar" src="https://flagcdn.com/w160/pk.png">
+<div class="big" id="pNameShow">Player</div>
+<p id="pUsernameShow">@player</p>
+<p class="msg" id="pBioShow">Welcome to my profile</p>
+<p id="pCountriesShow"></p>
+<div class="stats">
+<div><b id="pVideosCount">0</b><br>Videos</div>
+<div><b id="pLikesCount">0</b><br>Likes</div>
+<div><b id="pFollowers">0</b><br>Followers</div>
+<div><b id="pFollowing">0</b><br>Following</div>
+</div>
+<p>🪙 Coins: <b id="pCoins">0</b></p>
+</div>
+<div class="box wbox2">
+<div class="big">✏️ Edit Profile</div>
+<label>Profile Photo</label><input id="pPhotoFile" type="file" accept="image/*" onchange="previewProfilePhoto()">
+<label>Name</label><input id="pName" placeholder="Your name">
+<label>Username</label><input id="pUsername" placeholder="e.g. zaibnoori">
+<label>Bio</label><textarea id="pBio" rows="3" placeholder="Write about yourself"></textarea>
+<button class="buy" onclick="saveProfile()">✅ Save Profile</button>
+<div class="msg" id="pMsg"></div>
+</div>
+<div class="box"><div class="big">🎬 My Videos</div><div id="pMyVideos">No video yet</div></div>
+<div class="box"><div class="big">👑 My States</div><div id="pMyStates">No state yet</div></div>
+<div class="box"><div class="big">🎤 Host Jobs</div><div id="pMyJobs">No host job yet</div></div>
+<div class="box"><div class="big">🛂 Passport</div><div id="pPassportInfo"></div></div>
+</div>
+
 <div id="offers" class="page"><div class="box"><div class="big">🔥 Offers</div><p>Everything is FREE for Owner 👑</p><button class="buy" onclick="addCoins(5000)">Get FREE 5000 Coins</button></div></div>
 <div id="spin" class="page"><div class="box"><div class="big">🎡 Spin</div><div class="big" id="spinResult">?</div><div class="msg" id="spinMsg"></div><button class="buy" onclick="doSpin()">Spin</button></div></div>
 <div id="visa" class="page"><div class="passport" id="passport"></div><div class="box"><div class="big">🛂 My Visas</div><div id="myVisas">No visa yet</div><p>Entry is FREE in Original and Residency country.<br>USA, UK, Australia and Europe visas are expensive.</p></div></div>
@@ -154,7 +187,7 @@ nav button{background:none;border:0;color:#fff;font-size:11px;cursor:pointer}
 </div>
 
 <nav>
-<button onclick="stopLive();go('home')">🏠 Home</button><button onclick="stopLive();go('jobs');drawJobs()">💼 Jobs</button><button onclick="stopLive();go('wallet');drawWallet()">👛 Wallet</button><button onclick="stopLive();go('videos');drawVideos()">🎬 Videos</button><button onclick="stopLive();go('offers')">🔥 Offers</button><button onclick="stopLive();go('spin')">🎡 Spin</button><button onclick="stopLive();go('visa')">🛂 Visa</button><button onclick="stopLive();go('quiz')">🧠 Quiz</button>
+<button onclick="stopLive();go('home')">🏠 Home</button><button onclick="stopLive();go('jobs');drawJobs()">💼 Jobs</button><button onclick="stopLive();go('wallet');drawWallet()">👛 Wallet</button><button onclick="stopLive();go('videos');drawVideos()">🎬 Videos</button><button onclick="stopLive();go('profilePage');drawProfile()">👤 Profile</button><button onclick="stopLive();go('offers')">🔥 Offers</button><button onclick="stopLive();go('spin')">🎡 Spin</button><button onclick="stopLive();go('visa')">🛂 Visa</button><button onclick="stopLive();go('quiz')">🧠 Quiz</button>
 </nav>
 
 <script>
@@ -165,7 +198,7 @@ let stateOwners=JSON.parse(localStorage.getItem('stateOwners')||'{}');
 let applications=JSON.parse(localStorage.getItem('applications')||'[]');
 let wallet=JSON.parse(localStorage.getItem('wallet')||'{"host":0,"state":0,"country":0,"game":0}');
 let withdraws=JSON.parse(localStorage.getItem('withdraws')||'[]');
-let myVideos=[],selectedVideoUrl='',chatRoom='',chatBack='home',recorder=null,voiceChunks=[],liveTimer=null,viewers=0;
+let myVideos=[],selectedVideoUrl='',profilePhotoTemp='',chatRoom='',chatBack='home',recorder=null,voiceChunks=[],liveTimer=null,viewers=0;
 const INFO={pk:['Urdu','+92'],af:['Pashto','+93'],ae:['Arabic','+971'],sa:['Arabic','+966'],in:['Hindi','+91'],gb:['English','+44'],us:['English','+1'],au:['English','+61'],ca:['English','+1'],bd:['Bengali','+880'],cn:['Chinese','+86'],jp:['Japanese','+81'],de:['German','+49'],fr:['French','+33'],qa:['Arabic','+974'],kw:['Arabic','+965'],om:['Arabic','+968'],tr:['Turkish','+90'],ir:['Persian','+98'],iq:['Arabic','+964'],eg:['Arabic','+20'],np:['Nepali','+977'],lk:['Sinhala','+94'],my:['Malay','+60'],id:['Indonesian','+62'],th:['Thai','+66'],kr:['Korean','+82'],ru:['Russian','+7'],it:['Italian','+39'],es:['Spanish','+34'],pt:['Portuguese','+351'],nl:['Dutch','+31'],ch:['German','+41'],se:['Swedish','+46'],no:['Norwegian','+47'],dk:['Danish','+45'],nz:['English','+64'],sg:['English','+65']};
 let countries=[['pk','Pakistan','Urdu',0,'+92'],['af','Afghanistan','Pashto',0,'+93'],['ae','United Arab Emirates','Arabic',0,'+971'],['sa','Saudi Arabia','Arabic',0,'+966'],['in','India','Hindi',0,'+91'],['gb','United Kingdom','English',0,'+44'],['us','United States','English',0,'+1'],['au','Australia','English',0,'+61']];
 const STATES={
@@ -190,6 +223,46 @@ function save(){$('coins').textContent=coins.toLocaleString();localStorage.setIt
 function addCoins(n){coins+=n;save();alert('+'+n+' coins received 🪙')}
 function buyCoins(){addCoins(10000)}
 function go(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));$(id).classList.add('on');window.scrollTo(0,0)}
+function previewProfilePhoto(){
+ let f=$('pPhotoFile').files[0];if(!f)return;
+ let reader=new FileReader();
+ reader.onload=e=>{profilePhotoTemp=e.target.result;$('pAvatar').src=profilePhotoTemp;$('pMsg').textContent='Photo ready. Press Save Profile.'};
+ reader.readAsDataURL(f);
+}
+function saveProfile(){
+ if(!user){$('welcome').style.display='flex';return}
+ user.name=$('pName').value.trim()||user.name;
+ user.username=$('pUsername').value.trim().replace('@','')||'player';
+ user.bio=$('pBio').value.trim()||'Welcome to my profile';
+ if(profilePhotoTemp)user.photo=profilePhotoTemp;
+ localStorage.setItem('user',JSON.stringify(user));
+ profilePhotoTemp='';showUser();drawProfile();
+ $('pMsg').textContent='✅ Profile saved!';
+}
+function drawProfile(){
+ if(!user||!user.orig||!$('pNameShow'))return;
+ let o=byCode(user.orig),r=byCode(user.res);
+ $('pAvatar').src=user.photo||('https://flagcdn.com/w160/'+o[0]+'.png');
+ $('pNameShow').innerHTML=esc(user.name)+' '+(isVerified()?'<span class="verified">✔ Verified</span>':'<span class="guest">Guest</span>');
+ $('pUsernameShow').textContent='@'+(user.username||'player');
+ $('pBioShow').textContent=user.bio||'Welcome to my profile';
+ $('pCountriesShow').innerHTML='🌍 Original: <b>'+o[1]+'</b><br>🏠 Residency: <b>'+r[1]+'</b>';
+ let mine=myVideos.filter(v=>v.name==user.name);
+ $('pVideosCount').textContent=mine.length;
+ $('pLikesCount').textContent=mine.reduce((a,v)=>a+v.likes,0);
+ $('pFollowers').textContent=user.followers||0;
+ $('pFollowing').textContent=user.following||0;
+ $('pCoins').textContent=coins.toLocaleString();
+ if(document.activeElement!=$('pName'))$('pName').value=user.name.replace('👑 ','');
+ if(document.activeElement!=$('pUsername'))$('pUsername').value=user.username||'';
+ if(document.activeElement!=$('pBio'))$('pBio').value=user.bio||'';
+ $('pMyVideos').innerHTML=mine.length?mine.map(v=>'<div class="vcomment">🎬 '+esc(v.caption)+'<br>'+v.countryName+' • ❤️ '+v.likes+' • 💬 '+v.comments.length+'</div>').join(''):'No video yet';
+ let myStates=Object.keys(stateOwners).filter(k=>stateOwners[k]==user.name);
+ $('pMyStates').innerHTML=myStates.length?myStates.map(k=>'<p>👑 '+esc(k.split(':')[1])+'</p>').join(''):'No state yet';
+ let jobs=applications.filter(a=>a[3]=='Accepted');
+ $('pMyJobs').innerHTML=jobs.length?jobs.map(a=>'<p>🎤 '+a[1]+' Host ('+a[2]+')</p>').join(''):'No host job yet';
+ $('pPassportInfo').innerHTML='🛂 Passport Stamps: <b>'+stamps.length+'</b><br>🛂 Visas: <b>'+visas.length+'</b>';
+}
 function openCountryVideos(code){go('videos');if($('videoCountry'))$('videoCountry').value=code;drawVideos()}
 function previewVideo(){let f=$('videoFile').files[0];if(!f)return;selectedVideoUrl=URL.createObjectURL(f);$('videoPreview').src=selectedVideoUrl;$('videoPreview').style.display='block';$('videoMsg').textContent='Video ready: '+f.name}
 function postVideo(){
@@ -197,7 +270,7 @@ function postVideo(){
  let code=$('videoCountry').value||'pk',country=byCode(code),caption=$('videoCaption').value.trim()||'My video 🎬';
  myVideos.unshift({url:selectedVideoUrl,caption:caption,name:user?user.name:'Guest',country:code,countryName:country[1],sharedFrom:'',likes:0,comments:[]});
  selectedVideoUrl='';$('videoFile').value='';$('videoCaption').value='';$('videoPreview').removeAttribute('src');$('videoPreview').style.display='none';
- $('videoMsg').textContent='✅ Video posted on '+country[1]+' page only!';drawVideos();
+ $('videoMsg').textContent='✅ Video posted on '+country[1]+' page only!';drawVideos();drawProfile();
 }
 function drawVideos(){
  let code=($('videoCountry')&&$('videoCountry').value)||'pk',country=byCode(code);
@@ -216,30 +289,27 @@ function drawVideos(){
   +'<button class="vbtn" onclick="commentVideo('+i+')">💬 Comment ('+v.comments.length+')</button>'
   +'<button class="vbtn" onclick="giftVideo('+i+')">🎁 Gift Rose</button>'
   +(v.comments.length?'<p class="msg">💬 Comments:</p>'+v.comments.map(c=>'<div class="vcomment">💬 '+esc(c)+'</div>').join(''):'<p class="msg">No comment yet</p>')
-  +'<p class="msg">↗️ Share kis country me karna hai? Naam dabao:</p>'
+  +'<p class="msg">↗️ Share to which country? Tap a name:</p>'
   +shareCountries.filter(s=>s[0]!=v.country).map(s=>'<button class="sharebtn" onclick="shareTo('+i+',\''+s[0]+'\')">'+s[1]+'</button>').join('')
-  +'<br><button class="allbtn" onclick="toggleShare('+i+')">🌍 Baqi Saari Countries</button>'
-  +'<div id="shareBox'+i+'" style="display:none"><input class="search" style="margin:10px 0" placeholder="🔍 Country ka naam likho, e.g. Canada" oninput="drawShareList('+i+',this.value)"><div id="shareList'+i+'"></div></div>'
+  +'<br><button class="allbtn" onclick="toggleShare('+i+')">🌍 All Other Countries</button>'
+  +'<div id="shareBox'+i+'" style="display:none"><input class="search" style="margin:10px 0" placeholder="🔍 Search country name, e.g. Canada" oninput="drawShareList('+i+',this.value)"><div id="shareList'+i+'"></div></div>'
   +'</div>';
  }).join('');
 }
-function toggleShare(i){
- let box=$('shareBox'+i);
- if(box.style.display=='none'){box.style.display='block';drawShareList(i,'')}
- else box.style.display='none';
-}
+function toggleShare(i){let box=$('shareBox'+i);if(box.style.display=='none'){box.style.display='block';drawShareList(i,'')}else box.style.display='none'}
 function drawShareList(i,q){
  q=(q||'').toLowerCase();
  let list=countries.filter(c=>c[0]!=myVideos[i].country&&c[1].toLowerCase().includes(q)).slice(0,40);
- $('shareList'+i).innerHTML=list.length?list.map(c=>'<button class="sharebtn" onclick="shareTo('+i+',\''+c[0]+'\')">'+esc(c[1])+'</button>').join(''):'<p class="msg">Country nahi mili, naam theek likho</p>';
+ $('shareList'+i).innerHTML=list.length?list.map(c=>'<button class="sharebtn" onclick="shareTo('+i+',\''+c[0]+'\')">'+esc(c[1])+'</button>').join(''):'<p class="msg">Country not found. Check the name.</p>';
 }
-function likeVideo(i){myVideos[i].likes++;drawVideos()}
-function commentVideo(i){let c=prompt('Write comment');if(c){myVideos[i].comments.push((user?user.name:'Guest')+': '+c);drawVideos()}}
+function likeVideo(i){myVideos[i].likes++;drawVideos();drawProfile()}
+function commentVideo(i){let c=prompt('Write comment');if(c){myVideos[i].comments.push((user?user.name:'Guest')+': '+c);drawVideos();drawProfile()}}
 function giftVideo(i){wallet.host+=70;wallet.state+=15;wallet.country+=8;wallet.game+=7;localStorage.setItem('wallet',JSON.stringify(wallet));drawWallet();alert('🎁 Rose gift sent on video!')}
 function shareTo(i,code){
  let target=byCode(code),v=myVideos[i];
  myVideos.unshift({url:v.url,caption:v.caption,name:v.name,country:target[0],countryName:target[1],sharedFrom:v.countryName,likes:v.likes,comments:v.comments.slice()});
- alert('✅ Share ho gaya!\nVideo, Like aur Comment ab '+target[1]+' page par bhi hain.\nUpar country badal kar '+target[1]+' karo, video dikhegi.');
+ alert('✅ Shared successfully!\nVideo, likes and comments are now also on '+target[1]+' page.\nChange the country above to '+target[1]+' to see it.');
+ drawProfile();
 }
 function drawWallet(){
  let total=wallet.host+wallet.state+wallet.country+wallet.game;
@@ -362,8 +432,8 @@ function fillSelects(){
  $('worig').value='pk';$('wres').value='ae';$('wphone').value='ae';if($('videoCountry'))$('videoCountry').value=oldVideo||'pk';
 }
 function showTab(t){$('tabUp').className=t=='up'?'on':'';$('tabIn').className=t=='in'?'on':'';$('formUp').style.display=t=='up'?'block':'none';$('formIn').style.display=t=='in'?'block':'none';if(t=='in'&&user&&user.name)$('iname').value=user.name.replace('👑 ','')}
-function ownerLogin(){user={name:'👑 Owner',orig:'pk',res:'ae',phone:'ae',owner:true};localStorage.setItem('user',JSON.stringify(user));showUser()}
-function socialLogin(provider){let old=user||{};user={name:provider+' User',orig:old.orig||'pk',res:old.res||'ae',phone:old.phone||'ae',provider:provider};localStorage.setItem('user',JSON.stringify(user));showUser();alert('✅ Test login with '+provider+' done!')}
+function ownerLogin(){let old=user||{};user={name:'👑 Owner',orig:'pk',res:'ae',phone:'ae',owner:true,username:old.username||'owner',bio:old.bio||'Owner of The World Game',photo:old.photo||''};localStorage.setItem('user',JSON.stringify(user));showUser()}
+function socialLogin(provider){let old=user||{};user={name:provider+' User',orig:old.orig||'pk',res:old.res||'ae',phone:old.phone||'ae',provider:provider,username:old.username||'',bio:old.bio||'',photo:old.photo||''};localStorage.setItem('user',JSON.stringify(user));showUser();alert('✅ Test login with '+provider+' done!')}
 function signIn(){
  if(!user||!user.orig){$('inMsg').textContent='No account, Sign Up first';showTab('up');return}
  if($('iname').value.trim().toLowerCase()!=user.name.replace('👑 ','').toLowerCase()){$('inMsg').textContent='Wrong name, write the Sign Up name';return}
@@ -373,18 +443,19 @@ function showUser(){
  if(!user||!user.orig){$('welcome').style.display='flex';return}
  $('welcome').style.display='none';let o=byCode(user.orig),r=byCode(user.res),v=isVerified(),hostJobs=applications.filter(a=>a[3]=='Accepted');
  $('profile').style.display='block';
- $('profile').innerHTML='<button onclick="welcome.style.display=\'flex\';showTab(\'up\')">Change</button>'+esc(user.name)+' '+(v?'<span class="verified">✔ Verified</span>':'<span class="guest">Guest</span>')
+ $('profile').innerHTML='<button onclick="event.stopPropagation();welcome.style.display=\'flex\';showTab(\'up\')">Change</button>'+esc(user.name)+' '+(v?'<span class="verified">✔ Verified</span>':'<span class="guest">Guest</span>')
+ +(user.username?'<br>@'+esc(user.username):'')
  +(user.provider?'<br>'+(user.provider=='Facebook'?'🔵':'🔴')+' Connected with '+user.provider:'')+(hostJobs.length?'<br>🎤 Host: '+hostJobs.map(a=>a[1]).join(', '):'')
- +'<br><img src="https://flagcdn.com/w160/'+o[0]+'.png"> '+o[1]+' &nbsp; 🏠 <img src="https://flagcdn.com/w160/'+r[0]+'.png"> '+r[1];
+ +'<br><img src="https://flagcdn.com/w160/'+o[0]+'.png"> '+o[1]+' &nbsp; 🏠 <img src="https://flagcdn.com/w160/'+r[0]+'.png"> '+r[1]+'<br>👤 Tap to open Profile';
  $('passport').innerHTML='<div class="big">🛂 My Passport</div>👤 Name: <b>'+esc(user.name)+'</b> '+(v?'<span class="verified">✔ Verified</span>':'<span class="guest">Guest</span>')
  +(user.provider?'<br>Connected with: <b>'+user.provider+'</b>':'')+(hostJobs.length?'<br>🎤 Host: <b>'+hostJobs.map(a=>a[1]+' ('+a[2]+')').join(', ')+'</b>':'')
  +'<br>Original: <img src="https://flagcdn.com/w160/'+o[0]+'.png"> <b>'+o[1]+'</b> - Entry FREE<br>Residency: <img src="https://flagcdn.com/w160/'+r[0]+'.png"> <b>'+r[1]+'</b> - Entry FREE'
  +'<br>📱 Phone Code: <b>'+byCode(user.phone)[4]+' '+byCode(user.phone)[1]+'</b><div class="big">🛂 Passport Stamps ('+stamps.length+')</div>'
  +(stamps.length?stamps.map(s=>'<div class="stamp"><img src="https://flagcdn.com/w160/'+s[0]+'.png"> '+s[1]+' ✔ '+s[2]+'</div>').join(''):'No stamp yet. Enter a country!');
  $('myVisas').innerHTML=visas.length?visas.map(c=>'<img src="https://flagcdn.com/w160/'+c+'.png" width="42"> '+byCode(c)[1]+' 🛂').join('<br>'):'No visa yet';
- draw();drawWallet();drawVideos();
+ draw();drawWallet();drawVideos();drawProfile();
 }
-function saveUser(){user={name:$('wname').value.trim()||'Player',orig:$('worig').value,res:$('wres').value,phone:$('wphone').value};localStorage.setItem('user',JSON.stringify(user));showUser()}
+function saveUser(){let old=user||{};user={name:$('wname').value.trim()||'Player',orig:$('worig').value,res:$('wres').value,phone:$('wphone').value,username:old.username||'',bio:old.bio||'',photo:old.photo||''};localStorage.setItem('user',JSON.stringify(user));showUser()}
 fetch('https://flagcdn.com/en/codes.json').then(r=>r.json()).then(data=>{
  countries=Object.keys(data).filter(code=>code.length==2).map(code=>[code,data[code],INFO[code]?INFO[code][0]:'English',0,INFO[code]?INFO[code][1]:'+']).sort((a,b)=>a[1].localeCompare(b[1]));
  let pk=countries.findIndex(c=>c[0]=='pk');countries.unshift(countries.splice(pk,1)[0]);fillSelects();draw();showUser();
