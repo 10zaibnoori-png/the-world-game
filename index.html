@@ -29,11 +29,12 @@ h1{font-size:28px;margin:8px 0 14px;text-align:center}
 .card p{margin:3px 0;color:#dbe7ff}
 .price{color:#ffc400!important;font-weight:bold}
 .free{color:#00e676!important;font-weight:bold}
+.pending{color:#ffab40!important;font-weight:bold}
 .green{background:#00c853;color:#fff;border:0;padding:11px 18px;border-radius:10px;font-weight:bold;cursor:pointer;margin-left:auto;white-space:nowrap}
 .chat{background:#00b8c9;color:#fff;border:0;padding:9px 16px;border-radius:20px;font-weight:bold;cursor:pointer;margin:8px 6px 0 0}
 .statebtn{background:#ffc400;color:#000;border:0;padding:9px 16px;border-radius:20px;font-weight:bold;cursor:pointer;margin:8px 6px 0 0}
 nav{position:fixed;left:0;right:0;bottom:0;background:#071233;display:flex;justify-content:space-around;padding:13px 4px;border-top:1px solid #1c3a7a;z-index:9}
-nav button{background:none;border:0;color:#fff;font-size:14px;cursor:pointer}
+nav button{background:none;border:0;color:#fff;font-size:13px;cursor:pointer}
 .page{display:none}.page.on{display:block}
 .box{background:#0d2b6b;border-radius:16px;padding:20px;text-align:center;margin-bottom:14px}
 .big{font-size:22px;font-weight:bold;margin:10px 0}
@@ -137,6 +138,14 @@ nav button{background:none;border:0;color:#fff;font-size:14px;cursor:pointer}
 <div class="msg" id="voiceMsg"></div>
 </div>
 
+<div id="jobs" class="page">
+<div class="big">💼 Hosting Jobs</div>
+<p class="msg">Apply for any country or state. Unlimited hosts. Gift share: 70% Host, 30% Agency.</p>
+<div class="box"><div class="big">🎤 My Applications</div><div id="myJobs">No application yet</div></div>
+<input class="search" id="jobSearch" placeholder="🔍 Search state, e.g. Punjab" oninput="drawJobs()">
+<div id="jobsList"></div>
+</div>
+
 <div id="offers" class="page"><div class="box"><div class="big">🔥 Offers</div><p>Everything is FREE for Owner 👑</p><button class="buy" onclick="addCoins(5000)">Get FREE 5000 Coins</button></div></div>
 <div id="spin" class="page"><div class="box"><div class="big">🎡 Spin</div><div class="big" id="spinResult">?</div><div class="msg" id="spinMsg"></div><button class="buy" onclick="doSpin()">Spin</button></div></div>
 <div id="visa" class="page">
@@ -150,6 +159,7 @@ nav button{background:none;border:0;color:#fff;font-size:14px;cursor:pointer}
 
 <nav>
 <button onclick="go('home')">🏠 Home</button>
+<button onclick="go('jobs');drawJobs()">💼 Jobs</button>
 <button onclick="go('offers')">🔥 Offers</button>
 <button onclick="go('spin')">🎡 Spin</button>
 <button onclick="go('visa')">🛂 Visa</button>
@@ -161,6 +171,7 @@ let coins=+(localStorage.getItem('coins')||10000);
 let visas=JSON.parse(localStorage.getItem('visas')||'[]');
 let stamps=JSON.parse(localStorage.getItem('stamps')||'[]');
 let stateOwners=JSON.parse(localStorage.getItem('stateOwners')||'{}');
+let applications=JSON.parse(localStorage.getItem('applications')||'[]');
 let chatRoom='',chatBack='home',recorder=null,voiceChunks=[];
 const INFO={pk:['Urdu','+92'],af:['Pashto','+93'],ae:['Arabic','+971'],sa:['Arabic','+966'],in:['Hindi','+91'],gb:['English','+44'],us:['English','+1'],au:['English','+61'],ca:['English','+1'],bd:['Bengali','+880'],cn:['Chinese','+86'],jp:['Japanese','+81'],de:['German','+49'],fr:['French','+33'],qa:['Arabic','+974'],kw:['Arabic','+965'],om:['Arabic','+968'],tr:['Turkish','+90'],ir:['Persian','+98'],iq:['Arabic','+964'],eg:['Arabic','+20'],np:['Nepali','+977'],lk:['Sinhala','+94'],my:['Malay','+60'],id:['Indonesian','+62'],th:['Thai','+66'],kr:['Korean','+82'],ru:['Russian','+7'],it:['Italian','+39'],es:['Spanish','+34'],pt:['Portuguese','+351'],nl:['Dutch','+31'],ch:['German','+41'],se:['Swedish','+46'],no:['Norwegian','+47'],dk:['Danish','+45'],nz:['English','+64'],sg:['English','+65']};
 let countries=[['pk','Pakistan','Urdu',0,'+92'],['af','Afghanistan','Pashto',0,'+93'],['ae','United Arab Emirates','Arabic',0,'+971'],['sa','Saudi Arabia','Arabic',0,'+966'],['in','India','Hindi',0,'+91'],['gb','United Kingdom','English',0,'+44'],['us','United States','English',0,'+1'],['au','Australia','English',0,'+61']];
@@ -186,6 +197,42 @@ function save(){$('coins').textContent=coins.toLocaleString();localStorage.setIt
 function addCoins(n){coins+=n;save();alert('+'+n+' coins received 🪙')}
 function buyCoins(){addCoins(10000)}
 function go(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));$(id).classList.add('on');window.scrollTo(0,0)}
+function drawJobs(){
+ let q=($('jobSearch').value||'').toLowerCase();
+ $('myJobs').innerHTML=applications.length?applications.map(a=>
+  '<p>🎤 <b>'+a[1]+' Host</b> ('+a[2]+') - '+(a[3]=='Accepted'?'<span class="verified">✔ Accepted - You are Host</span>':'<span class="pending">⏳ Pending</span>')+'</p>'
+ ).join(''):'No application yet';
+ $('jobsList').innerHTML='';
+ Object.keys(STATES).forEach(code=>{
+  let country=byCode(code)[1];
+  STATES[code].forEach(s=>{
+   if(q&&!(s[0]+' '+country).toLowerCase().includes(q))return;
+   let app=applications.find(a=>a[0]==code+':'+s[0]);
+   let agency=stateOwners[code+':'+s[0]]||'State Owner / Agency';
+   let d=document.createElement('div');d.className='card';
+   d.innerHTML='<img src="https://flagcdn.com/w160/'+code+'.png"><div><h3>🎤 '+s[0]+' Host</h3>'
+    +'<p>'+country+' • Agency: '+esc(agency)+'</p>'
+    +'<p>Hosts: Unlimited • Gift: 70% Host, 30% Agency</p>'
+    +(app?(app[3]=='Accepted'?'<p class="free">✔ Accepted - You are Host</p>':'<p class="pending">⏳ Application Pending</p>'):'')
+    +'</div>'
+    +(app?'':'<button class="green" onclick="applyJob(\''+code+'\',\''+s[0].replace(/'/g,'')+'\',\''+country.replace(/'/g,'')+'\')">Apply</button>');
+   $('jobsList').appendChild(d);
+  });
+ });
+}
+function applyJob(code,state,country){
+ if(!user){$('welcome').style.display='flex';return}
+ applications.push([code+':'+state,state,country,'Pending']);
+ localStorage.setItem('applications',JSON.stringify(applications));
+ drawJobs();
+ alert('✅ Application sent to '+state+' Agency!\nStatus: Pending');
+ setTimeout(()=>{
+  let app=applications.find(a=>a[0]==code+':'+state);
+  if(app){app[3]='Accepted';localStorage.setItem('applications',JSON.stringify(applications))}
+  drawJobs();showUser();
+  alert('🎉 Agency accepted you!\nYou are now 🎤 '+state+' Host');
+ },3000);
+}
 function welcomeGift(code,name){
  if(stamps.find(s=>s[0]==code))return;
  stamps.push([code,name,new Date().toLocaleDateString()]);
@@ -340,15 +387,18 @@ function showUser(){
  if(!user||!user.orig){$('welcome').style.display='flex';return}
  $('welcome').style.display='none';
  let o=byCode(user.orig),r=byCode(user.res),v=isVerified();
+ let hostJobs=applications.filter(a=>a[3]=='Accepted');
  $('profile').style.display='block';
  $('profile').innerHTML='<button onclick="welcome.style.display=\'flex\';showTab(\'up\')">Change</button>'
   +esc(user.name)+' '+(v?'<span class="verified">✔ Verified</span>':'<span class="guest">Guest</span>')
   +(user.provider?'<br>'+(user.provider=='Facebook'?'🔵':'🔴')+' Connected with '+user.provider:'')
+  +(hostJobs.length?'<br>🎤 Host: '+hostJobs.map(a=>a[1]).join(', '):'')
   +'<br><img src="https://flagcdn.com/w160/'+o[0]+'.png"> '+o[1]
   +' &nbsp; 🏠 <img src="https://flagcdn.com/w160/'+r[0]+'.png"> '+r[1];
  $('passport').innerHTML='<div class="big">🛂 My Passport</div>'
   +'👤 Name: <b>'+esc(user.name)+'</b> '+(v?'<span class="verified">✔ Verified</span>':'<span class="guest">Guest</span>')
   +(user.provider?'<br>Connected with: <b>'+user.provider+'</b>':'')
+  +(hostJobs.length?'<br>🎤 Host: <b>'+hostJobs.map(a=>a[1]+' ('+a[2]+')').join(', ')+'</b>':'')
   +'<br>Original: <img src="https://flagcdn.com/w160/'+o[0]+'.png"> <b>'+o[1]+'</b> - Entry FREE'
   +'<br>Residency: <img src="https://flagcdn.com/w160/'+r[0]+'.png"> <b>'+r[1]+'</b> - Entry FREE'
   +'<br>📱 Phone Code: <b>'+byCode(user.phone)[4]+' '+byCode(user.phone)[1]+'</b>'
