@@ -6,7 +6,7 @@
 <title>The World Game</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
-body{background:#050a1a;color:#fff;padding-bottom:80px}
+body{background:#050a1a;color:#fff;padding-bottom:110px}
 .wrap{max-width:560px;margin:auto;padding:18px}
 h1{font-size:28px;margin:8px 0 14px;text-align:center}
 .globe-box{display:flex;justify-content:center;margin:6px 0 18px}
@@ -37,6 +37,7 @@ nav button{background:none;border:0;color:#fff;font-size:14px;cursor:pointer}
 .msg{color:#9fd8ff;min-height:24px;margin:10px}
 .passport{background:linear-gradient(135deg,#123a8a,#081a44);border:2px solid #ffc400;border-radius:18px;padding:22px;text-align:left;line-height:1.9}
 .passport img{width:42px;height:30px;object-fit:cover;border-radius:5px;vertical-align:-8px}
+.stamp{border:2px dashed #00e676;border-radius:12px;padding:8px 12px;margin:8px 0;color:#00e676;font-weight:bold}
 #welcome{position:fixed;inset:0;background:rgba(0,0,10,.94);display:none;align-items:flex-start;justify-content:center;z-index:99;padding:18px;overflow:auto}
 .wbox{background:#0d2b6b;border:2px solid #ffc400;border-radius:20px;padding:24px;width:100%;max-width:420px;text-align:center;margin:auto}
 .wbox h2{color:#ffc400;margin-bottom:6px}
@@ -50,12 +51,12 @@ nav button{background:none;border:0;color:#fff;font-size:14px;cursor:pointer}
 .authbar button{flex:1;padding:14px;border:0;border-radius:12px;font-size:17px;font-weight:bold;cursor:pointer;color:#000;background:linear-gradient(#ffc400,#ff9d00)}
 .authbar button:last-child{background:#10265c;color:#fff;border:2px solid #ffc400}
 .back{background:#10265c;color:#fff;border:2px solid #ffc400;padding:11px 18px;border-radius:12px;font-weight:bold;cursor:pointer;margin-bottom:14px}
-#chatBox{background:#081a44;border:2px solid #1c3a7a;border-radius:16px;padding:14px;height:420px;overflow-y:auto;margin-bottom:12px}
+#chatBox{background:#081a44;border:2px solid #1c3a7a;border-radius:16px;padding:14px;height:300px;overflow-y:auto;margin-bottom:12px}
 .bubble{background:#10265c;border-radius:14px;padding:10px 13px;margin:8px 0;max-width:85%;line-height:1.45}
 .bubble.me{background:#005c4b;margin-left:auto}
 .bubble b{color:#ffc400}
 .bubble audio{width:220px;max-width:100%;margin-top:6px}
-.chatbar{display:flex;gap:8px}
+.chatbar{display:flex;gap:8px;margin-bottom:20px}
 .chatbar input{flex:1;padding:14px;border-radius:24px;border:0;font-size:16px;min-width:0}
 .chatbar button{border:0;border-radius:50%;width:52px;height:52px;font-size:21px;cursor:pointer;flex:none}
 #micBtn{background:#10265c;color:#fff;border:2px solid #ffc400}
@@ -152,6 +153,7 @@ nav button{background:none;border:0;color:#fff;font-size:14px;cursor:pointer}
 <script>
 let coins=+(localStorage.getItem('coins')||10000);
 let visas=JSON.parse(localStorage.getItem('visas')||'[]');
+let stamps=JSON.parse(localStorage.getItem('stamps')||'[]');
 let stateOwners=JSON.parse(localStorage.getItem('stateOwners')||'{}');
 let chatRoom='',chatBack='home',recorder=null,voiceChunks=[];
 const INFO={pk:['Urdu','+92'],af:['Pashto','+93'],ae:['Arabic','+971'],sa:['Arabic','+966'],in:['Hindi','+91'],gb:['English','+44'],us:['English','+1'],au:['English','+61'],ca:['English','+1'],bd:['Bengali','+880'],cn:['Chinese','+86'],jp:['Japanese','+81'],de:['German','+49'],fr:['French','+33'],qa:['Arabic','+974'],kw:['Arabic','+965'],om:['Arabic','+968'],tr:['Turkish','+90'],ir:['Persian','+98'],iq:['Arabic','+964'],eg:['Arabic','+20'],np:['Nepali','+977'],lk:['Sinhala','+94'],my:['Malay','+60'],id:['Indonesian','+62'],th:['Thai','+66'],kr:['Korean','+82'],ru:['Russian','+7'],it:['Italian','+39'],es:['Spanish','+34'],pt:['Portuguese','+351'],nl:['Dutch','+31'],ch:['German','+41'],se:['Swedish','+46'],no:['Norwegian','+47'],dk:['Danish','+45'],nz:['English','+64'],sg:['English','+65']};
@@ -178,17 +180,29 @@ function save(){$('coins').textContent=coins.toLocaleString();localStorage.setIt
 function addCoins(n){coins+=n;save();alert('+'+n+' coins received 🪙')}
 function buyCoins(){addCoins(10000)}
 function go(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));$(id).classList.add('on');window.scrollTo(0,0)}
+function welcomeGift(code,name){
+ if(stamps.find(s=>s[0]==code))return;
+ stamps.push([code,name,new Date().toLocaleDateString()]);
+ localStorage.setItem('stamps',JSON.stringify(stamps));
+ coins+=1000;save();
+ alert('🎁 Welcome to '+name+'!\nWelcome Gift: +1000 coins\n🛂 Passport stamp done!');
+}
+function enterCountry(code,name){
+ welcomeGift(code,name);
+ if(STATES[code])openStates(code,name);
+ else openChat(name,'home');
+}
 function buyVisa(code,name){
- if(user&&user.owner){alert('👑 '+name+' visa is FREE for Owner');openStates(code,name);return}
+ if(user&&user.owner){alert('👑 '+name+' visa is FREE for Owner');enterCountry(code,name);return}
  let p=priceOf(code);
  if(coins<p){alert('Not enough coins! Visa is '+p.toLocaleString()+' coins, you have '+coins.toLocaleString());return}
  coins-=p;if(!visas.includes(code))visas.push(code);
  localStorage.setItem('visas',JSON.stringify(visas));save();
- alert('🛂 '+name+' visa received! Stamp done ✅');draw();showUser();openStates(code,name);
+ alert('🛂 '+name+' visa received!');draw();showUser();enterCountry(code,name);
 }
 function openStates(code,name){
  let list=STATES[code];
- if(!list){alert(name+' states are coming in the next update');return}
+ if(!list){openChat(name,'home');return}
  go('states');
  $('statesTitle').textContent=name+' - States';
  $('statesCount').textContent='Total '+list.length+' states';
@@ -273,10 +287,10 @@ function draw(){
         :hasVisa?'<p class="free">🛂 Visa - Entry FREE</p>'
         :c[0]=='pk'?'<p class="free">✔ Entry FREE</p>'
         :'<p class="price">Visa: 🪙 '+priceOf(c[0]).toLocaleString()+' coins</p>';
-  let statesBtn=STATES[c[0]]?'<button class="statebtn" onclick="openStates(\''+c[0]+'\',\''+c[1].replace(/'/g,'')+'\')">🏙️ States ('+STATES[c[0]].length+')</button>':'';
+  let statesBtn=STATES[c[0]]?'<button class="statebtn" onclick="enterCountry(\''+c[0]+'\',\''+c[1].replace(/'/g,'')+'\')">🏙️ States ('+STATES[c[0]].length+')</button>':'';
   let right='<div>'+tag+'<button class="chat" onclick="openChat(\''+c[1].replace(/'/g,'')+'\',\'home\')">💬 Enter Chat</button>'+statesBtn+'</div>'
    +(c[0]=='pk'?'<button class="green">Not for Sale</button>'
-   :'<button class="green" onclick="'+(canEnter?'openStates(\''+c[0]+'\',\''+c[1].replace(/'/g,'')+'\')':'buyVisa(\''+c[0]+'\',\''+c[1].replace(/'/g,'')+'\')')+'">'+(canEnter?'Enter FREE':'Buy Visa')+'</button>');
+   :'<button class="green" onclick="'+(canEnter?'enterCountry(\''+c[0]+'\',\''+c[1].replace(/'/g,'')+'\')':'buyVisa(\''+c[0]+'\',\''+c[1].replace(/'/g,'')+'\')')+'">'+(canEnter?'Enter FREE':'Buy Visa')+'</button>');
   d.innerHTML='<img src="https://flagcdn.com/w160/'+c[0]+'.png" onerror="this.style.display=\'none\'"><div><h3>'+c[1]+'</h3><p>Language: '+c[2]+'</p>'+right+'</div>';
   $('list').appendChild(d);
  });
@@ -323,7 +337,9 @@ function showUser(){
   +'👤 Name: <b>'+esc(user.name)+'</b> '+(v?'<span class="verified">✔ Verified</span>':'<span class="guest">Guest</span>')
   +'<br>Original: <img src="https://flagcdn.com/w160/'+o[0]+'.png"> <b>'+o[1]+'</b> - Entry FREE'
   +'<br>Residency: <img src="https://flagcdn.com/w160/'+r[0]+'.png"> <b>'+r[1]+'</b> - Entry FREE'
-  +'<br>📱 Phone Code: <b>'+byCode(user.phone)[4]+' '+byCode(user.phone)[1]+'</b>';
+  +'<br>📱 Phone Code: <b>'+byCode(user.phone)[4]+' '+byCode(user.phone)[1]+'</b>'
+  +'<div class="big">🛂 Passport Stamps ('+stamps.length+')</div>'
+  +(stamps.length?stamps.map(s=>'<div class="stamp"><img src="https://flagcdn.com/w160/'+s[0]+'.png"> '+s[1]+' ✔ '+s[2]+'</div>').join(''):'No stamp yet. Enter a country!');
  $('myVisas').innerHTML=visas.length?visas.map(c=>'<img src="https://flagcdn.com/w160/'+c+'.png" width="42"> '+byCode(c)[1]+' 🛂').join('<br>'):'No visa yet';
  draw();
 }
