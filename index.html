@@ -33,6 +33,7 @@ h1{font-size:28px;margin:8px 0 14px;text-align:center}
 .green{background:#00c853;color:#fff;border:0;padding:11px 18px;border-radius:10px;font-weight:bold;cursor:pointer;margin-left:auto;white-space:nowrap}
 .chat{background:#00b8c9;color:#fff;border:0;padding:9px 16px;border-radius:20px;font-weight:bold;cursor:pointer;margin:8px 6px 0 0}
 .statebtn{background:#ffc400;color:#000;border:0;padding:9px 16px;border-radius:20px;font-weight:bold;cursor:pointer;margin:8px 6px 0 0}
+.hostbtn{background:#e91e63;color:#fff;border:0;padding:9px 16px;border-radius:20px;font-weight:bold;cursor:pointer;margin:8px 6px 0 0}
 nav{position:fixed;left:0;right:0;bottom:0;background:#071233;display:flex;justify-content:space-around;padding:13px 4px;border-top:1px solid #1c3a7a;z-index:9}
 nav button{background:none;border:0;color:#fff;font-size:13px;cursor:pointer}
 .page{display:none}.page.on{display:block}
@@ -140,7 +141,7 @@ nav button{background:none;border:0;color:#fff;font-size:13px;cursor:pointer}
 
 <div id="jobs" class="page">
 <div class="big">💼 Hosting Jobs</div>
-<p class="msg">Apply for any country or state. Unlimited hosts. Gift share: 70% Host, 30% Agency.</p>
+<p class="msg">Apply for any country or state. Unlimited hosts.<br>Gift share: 70% Host, 15% State Owner, 8% Country Owner, 7% Game Owner.</p>
 <div class="box"><div class="big">🎤 My Applications</div><div id="myJobs">No application yet</div></div>
 <input class="search" id="jobSearch" placeholder="🔍 Search state, e.g. Punjab" oninput="drawJobs()">
 <div id="jobsList"></div>
@@ -212,7 +213,8 @@ function drawJobs(){
    let d=document.createElement('div');d.className='card';
    d.innerHTML='<img src="https://flagcdn.com/w160/'+code+'.png"><div><h3>🎤 '+s[0]+' Host</h3>'
     +'<p>'+country+' • Agency: '+esc(agency)+'</p>'
-    +'<p>Hosts: Unlimited • Gift: 70% Host, 30% Agency</p>'
+    +'<p>Hosts: Unlimited</p>'
+    +'<p>Gift: 70% Host, 15% State Owner, 8% Country Owner, 7% Game Owner</p>'
     +(app?(app[3]=='Accepted'?'<p class="free">✔ Accepted - You are Host</p>':'<p class="pending">⏳ Application Pending</p>'):'')
     +'</div>'
     +(app?'':'<button class="green" onclick="applyJob(\''+code+'\',\''+s[0].replace(/'/g,'')+'\',\''+country.replace(/'/g,'')+'\')">Apply</button>');
@@ -222,14 +224,17 @@ function drawJobs(){
 }
 function applyJob(code,state,country){
  if(!user){$('welcome').style.display='flex';return}
+ if(applications.find(a=>a[0]==code+':'+state))return;
  applications.push([code+':'+state,state,country,'Pending']);
  localStorage.setItem('applications',JSON.stringify(applications));
  drawJobs();
+ if($('states').classList.contains('on'))openStates(code,country);
  alert('✅ Application sent to '+state+' Agency!\nStatus: Pending');
  setTimeout(()=>{
   let app=applications.find(a=>a[0]==code+':'+state);
   if(app){app[3]='Accepted';localStorage.setItem('applications',JSON.stringify(applications))}
   drawJobs();showUser();
+  if($('states').classList.contains('on'))openStates(code,country);
   alert('🎉 Agency accepted you!\nYou are now 🎤 '+state+' Host');
  },3000);
 }
@@ -262,10 +267,13 @@ function openStates(code,name){
  $('statesList').innerHTML='';
  list.forEach((s,i)=>{
   let key=code+':'+s[0],owner=stateOwners[key],p=statePrice(code,i);
+  let app=applications.find(a=>a[0]==key);
+  let hostPart=app?(app[3]=='Accepted'?'<p class="free">🎤 You are Host here ✔</p>':'<p class="pending">🎤 Host application Pending</p>')
+   :'<button class="hostbtn" onclick="applyJob(\''+code+'\',\''+s[0].replace(/'/g,'')+'\',\''+name.replace(/'/g,'')+'\')">🎤 Apply Host Job</button>';
   let d=document.createElement('div');d.className='card';
   d.innerHTML='<div><h3>'+s[0]+'</h3><p>Cities: '+s[1].join(', ')+'</p>'
    +(owner?'<p class="free">👑 Owner: '+esc(owner)+'</p>':'<p class="price">Price: 🪙 '+p.toLocaleString()+' coins</p>')
-   +'<button class="chat" onclick="openChat(\''+name.replace(/'/g,'')+' - '+s[0].replace(/'/g,'')+'\',\'states\')">💬 Enter Chat</button></div>'
+   +'<button class="chat" onclick="openChat(\''+name.replace(/'/g,'')+' - '+s[0].replace(/'/g,'')+'\',\'states\')">💬 Enter Chat</button>'+hostPart+'</div>'
    +(owner?'':'<button class="green" onclick="buyState(\''+code+'\',\''+name.replace(/'/g,'')+'\',\''+s[0].replace(/'/g,'')+'\','+p+')">Buy State</button>');
   $('statesList').appendChild(d);
  });
