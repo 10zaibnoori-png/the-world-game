@@ -45,8 +45,12 @@ nav button{background:none;border:0;color:#fff;font-size:14px;cursor:pointer}
 .authbar{display:flex;gap:10px;margin-bottom:12px}
 .authbar button{flex:1;padding:14px;border:0;border-radius:12px;font-size:17px;font-weight:bold;cursor:pointer;color:#000;background:linear-gradient(#ffc400,#ff9d00)}
 .authbar button:last-child{background:#10265c;color:#fff;border:2px solid #ffc400}
-.place{width:100%;text-align:left;background:linear-gradient(135deg,#123a8a,#081a44);color:#fff;border:1px solid #2b5cc4;border-radius:14px;padding:16px;font-size:18px;font-weight:bold;margin-bottom:10px;cursor:pointer}
+.place{background:linear-gradient(135deg,#123a8a,#081a44);border:1px solid #2b5cc4;border-radius:14px;padding:16px;margin-bottom:10px}
+.place b{font-size:19px}
 .city{background:#10265c;border-radius:12px;padding:14px 16px;margin-bottom:9px;font-size:17px}
+.sale{background:#00c853;color:#fff;border:0;padding:10px 16px;border-radius:10px;font-weight:bold;cursor:pointer;margin-top:8px}
+.view{background:#00b8c9;color:#fff;border:0;padding:10px 16px;border-radius:10px;font-weight:bold;cursor:pointer;margin-top:8px;margin-left:8px}
+.sold{color:#ffc400;font-weight:bold}
 </style>
 </head>
 <body>
@@ -98,7 +102,7 @@ nav button{background:none;border:0;color:#fff;font-size:14px;cursor:pointer}
 <div id="spin" class="page"><div class="box"><div class="big">🎡 Spin</div><div class="big" id="spinResult">?</div><div class="msg" id="spinMsg"></div><button class="buy" onclick="doSpin()">Spin Karo</button></div></div>
 <div id="visa" class="page"><div class="passport" id="passport"></div>
 <div class="box"><div class="big">🛂 My Visas</div><div id="myVisas">Abhi koi visa nahi</div>
-<p>Original aur Residency mulk me entry FREE hai.</p></div></div>
+<div class="big">👑 My States</div><div id="myStates">Abhi koi state nahi khareeda</div></div></div>
 <div id="quiz" class="page"><div class="box"><div class="big">🧠 Quiz</div><p>Pakistan ki language kya hai?</p><div class="msg" id="quizMsg"></div>
 <button class="chat" onclick="quiz(1)">Urdu</button> <button class="chat" onclick="quiz(0)">English</button> <button class="chat" onclick="quiz(0)">Pashto</button></div></div>
 </div>
@@ -111,10 +115,12 @@ nav button{background:none;border:0;color:#fff;font-size:14px;cursor:pointer}
 <script>
 let coins=+(localStorage.getItem('coins')||10000);
 let visas=JSON.parse(localStorage.getItem('visas')||'[]');
-let countries=[['pk','Pakistan','Urdu',0,'+92'],['ae','UAE','Arabic',0,'+971'],['sa','Saudi Arabia','Arabic',0,'+966'],['in','India','Hindi',0,'+91'],['gb','England','English',0,'+44'],['us','America','English',0,'+1']];
+let stateOwners=JSON.parse(localStorage.getItem('stateOwners')||'{}');
+let countries=[['pk','Pakistan','Urdu',0,'+92'],['ae','United Arab Emirates','Arabic',0,'+971'],['sa','Saudi Arabia','Arabic',0,'+966'],['in','India','Hindi',0,'+91']];
+const alias={uae:'ae',dubai:'ae',usa:'us',america:'us',uk:'gb',england:'gb',britain:'gb'};
 
 const places={
-pk:[["Punjab",["Lahore","Faisalabad","Rawalpindi","Multan","Gujranwala","Sialkot","Bahawalpur","Sargodha","Sheikhupura","Jhang","Rahim Yar Khan","Gujrat","Kasur","Okara","Sahiwal","Wah Cantonment","Dera Ghazi Khan","Mirpur Khas"]],
+pk:[["Punjab",["Lahore","Faisalabad","Rawalpindi","Multan","Gujranwala","Sialkot","Bahawalpur","Sargodha","Sheikhupura","Jhang","Rahim Yar Khan","Gujrat","Kasur","Okara","Sahiwal"]],
 ["Sindh",["Karachi","Hyderabad","Sukkur","Larkana","Nawabshah","Mirpur Khas","Jacobabad","Shikarpur","Khairpur","Dadu"]],
 ["Khyber Pakhtunkhwa",["Peshawar","Mardan","Mingora","Kohat","Abbottabad","Dera Ismail Khan","Bannu","Mansehra","Swabi","Nowshera"]],
 ["Balochistan",["Quetta","Turbat","Khuzdar","Hub","Chaman","Gwadar","Sibi","Zhob"]],
@@ -128,49 +134,50 @@ ae:[["Dubai",["Dubai","Deira","Bur Dubai","Jebel Ali","Hatta"]],
 ["Fujairah",["Fujairah","Dibba Al-Fujairah","Masafi"]],
 ["Ras Al Khaimah",["Ras Al Khaimah","Al Rams","Al Jazirah Al Hamra"]],
 ["Umm Al Quwain",["Umm Al Quwain","Falaj Al Mualla"]]],
-sa:[["Riyadh",["Riyadh","Al Kharj","Dawadmi","Majmaah"]],["Makkah",["Makkah","Jeddah","Taif","Rabigh"]],["Madinah",["Madinah","Yanbu","AlUla"]],["Eastern Province",["Dammam","Khobar","Dhahran","Jubail","Hofuf","Qatif"]],["Asir",["Abha","Khamis Mushait"]],["Tabuk",["Tabuk","Neom"]],["Qassim",["Buraidah","Unaizah"]],["Hail",["Hail"]],["Jazan",["Jazan","Sabya"]],["Najran",["Najran"]]],
-qa:[["Doha",["Doha","West Bay","The Pearl"]],["Al Rayyan",["Al Rayyan","Education City"]],["Al Wakrah",["Al Wakrah","Mesaieed"]],["Al Khor",["Al Khor","Lusail"]],["Umm Salal",["Umm Salal Muhammad"]]],
-kw:[["Capital",["Kuwait City","Sharq"]],["Hawalli",["Hawalli","Salmiya","Jabriya"]],["Farwaniya",["Farwaniya","Khaitan"]],["Ahmadi",["Ahmadi","Fahaheel","Mangaf"]],["Jahra",["Jahra"]],["Mubarak Al-Kabeer",["Mubarak Al-Kabeer","Sabah Al-Salem"]]],
-om:[["Muscat",["Muscat","Seeb","Muttrah","Bawshar"]],["Dhofar",["Salalah","Taqah"]],["Musandam",["Khasab","Dibba"]],["Al Batinah North",["Sohar","Shinas"]],["Al Batinah South",["Rustaq","Barka"]],["Ad Dakhiliyah",["Nizwa","Bahla"]],["Ash Sharqiyah South",["Sur","Jalan"]]],
-bh:[["Capital",["Manama","Juffair"]],["Muharraq",["Muharraq","Hidd"]],["Northern",["Budaiya","Jasra"]],["Southern",["Riffa","Isa Town","Hamad Town"]]],
-in:[["Delhi",["New Delhi","Delhi"]],["Maharashtra",["Mumbai","Pune","Nagpur","Nashik"]],["Punjab",["Ludhiana","Amritsar","Jalandhar","Patiala"]],["Uttar Pradesh",["Lucknow","Kanpur","Agra","Varanasi","Noida"]],["West Bengal",["Kolkata","Howrah","Durgapur"]],["Tamil Nadu",["Chennai","Coimbatore","Madurai"]],["Karnataka",["Bengaluru","Mysuru","Mangaluru"]],["Kerala",["Kochi","Thiruvananthapuram","Kozhikode"]],["Gujarat",["Ahmedabad","Surat","Vadodara","Rajkot"]],["Rajasthan",["Jaipur","Jodhpur","Udaipur","Kota"]],["Telangana",["Hyderabad","Warangal"]],["Andhra Pradesh",["Visakhapatnam","Vijayawada","Tirupati"]],["Madhya Pradesh",["Indore","Bhopal","Jabalpur"]],["Bihar",["Patna","Gaya"]],["Haryana",["Gurugram","Faridabad","Panipat"]],["Jammu and Kashmir",["Srinagar","Jammu"]]],
-bd:[["Dhaka",["Dhaka","Gazipur","Narayanganj"]],["Chattogram",["Chattogram","Cox's Bazar","Cumilla"]],["Khulna",["Khulna","Jashore"]],["Rajshahi",["Rajshahi","Bogura"]],["Sylhet",["Sylhet"]],["Barishal",["Barishal"]],["Rangpur",["Rangpur"]],["Mymensingh",["Mymensingh"]]],
-af:[["Kabul",["Kabul"]],["Herat",["Herat"]],["Kandahar",["Kandahar"]],["Balkh",["Mazar-i-Sharif"]],["Nangarhar",["Jalalabad"]],["Kunduz",["Kunduz"]],["Helmand",["Lashkargah"]],["Ghazni",["Ghazni"]]],
-lk:[["Western",["Colombo","Negombo","Kalutara"]],["Central",["Kandy","Matale"]],["Southern",["Galle","Matara"]],["Northern",["Jaffna"]],["Eastern",["Trincomalee","Batticaloa"]]],
-np:[["Bagmati",["Kathmandu","Lalitpur","Bhaktapur"]],["Gandaki",["Pokhara"]],["Lumbini",["Butwal","Nepalgunj"]],["Koshi",["Biratnagar","Dharan"]],["Madhesh",["Janakpur","Birgunj"]]],
-ir:[["Tehran",["Tehran","Rey"]],["Isfahan",["Isfahan","Kashan"]],["Fars",["Shiraz"]],["Razavi Khorasan",["Mashhad","Nishapur"]],["East Azerbaijan",["Tabriz"]],["Khuzestan",["Ahvaz","Abadan"]],["Qom",["Qom"]],["Gilan",["Rasht"]]],
-iq:[["Baghdad",["Baghdad"]],["Basra",["Basra"]],["Erbil",["Erbil"]],["Nineveh",["Mosul"]],["Najaf",["Najaf"]],["Karbala",["Karbala"]],["Sulaymaniyah",["Sulaymaniyah"]],["Kirkuk",["Kirkuk"]]],
-ye:[["Sanaa",["Sanaa"]],["Aden",["Aden"]],["Taiz",["Taiz"]],["Hudaydah",["Hudaydah"]],["Hadramawt",["Mukalla","Sayun"]]],
-jo:[["Amman",["Amman"]],["Irbid",["Irbid"]],["Zarqa",["Zarqa"]],["Aqaba",["Aqaba"]],["Balqa",["Salt"]]],
-lb:[["Beirut",["Beirut"]],["Mount Lebanon",["Jounieh","Byblos"]],["North",["Tripoli"]],["South",["Sidon","Tyre"]],["Bekaa",["Zahle","Baalbek"]]],
-sy:[["Damascus",["Damascus"]],["Aleppo",["Aleppo"]],["Homs",["Homs"]],["Latakia",["Latakia"]],["Hama",["Hama"]]],
-il:[["Tel Aviv",["Tel Aviv","Jaffa"]],["Jerusalem",["Jerusalem"]],["Haifa",["Haifa"]],["Southern",["Beersheba","Eilat"]],["Central",["Rishon LeZion","Netanya"]]],
-ps:[["Gaza",["Gaza City","Khan Yunis","Rafah"]],["West Bank",["Ramallah","Nablus","Hebron","Bethlehem","Jenin","Jericho"]]],
-tr:[["Istanbul",["Istanbul"]],["Ankara",["Ankara"]],["Izmir",["Izmir"]],["Antalya",["Antalya","Alanya"]],["Bursa",["Bursa"]],["Adana",["Adana"]],["Konya",["Konya"]],["Gaziantep",["Gaziantep"]],["Trabzon",["Trabzon"]]],
-cn:[["Beijing",["Beijing"]],["Shanghai",["Shanghai"]],["Guangdong",["Guangzhou","Shenzhen","Dongguan"]],["Zhejiang",["Hangzhou","Ningbo"]],["Jiangsu",["Nanjing","Suzhou"]],["Sichuan",["Chengdu"]],["Hubei",["Wuhan"]],["Shaanxi",["Xi'an"]],["Hong Kong",["Hong Kong"]]],
-jp:[["Tokyo",["Tokyo","Shinjuku","Shibuya"]],["Osaka",["Osaka","Sakai"]],["Kyoto",["Kyoto"]],["Hokkaido",["Sapporo","Hakodate"]],["Aichi",["Nagoya"]],["Fukuoka",["Fukuoka","Kitakyushu"]],["Kanagawa",["Yokohama","Kawasaki"]]],
-kr:[["Seoul",["Seoul"]],["Busan",["Busan"]],["Incheon",["Incheon"]],["Daegu",["Daegu"]],["Daejeon",["Daejeon"]],["Gyeonggi",["Suwon","Seongnam"]],["Jeju",["Jeju City"]]],
-id:[["Jakarta",["Jakarta"]],["West Java",["Bandung","Bogor","Bekasi"]],["East Java",["Surabaya","Malang"]],["Central Java",["Semarang","Solo"]],["Bali",["Denpasar","Ubud"]],["North Sumatra",["Medan"]],["South Sulawesi",["Makassar"]]],
-my:[["Kuala Lumpur",["Kuala Lumpur"]],["Selangor",["Shah Alam","Petaling Jaya","Subang Jaya"]],["Penang",["George Town"]],["Johor",["Johor Bahru"]],["Perak",["Ipoh"]],["Sabah",["Kota Kinabalu"]],["Sarawak",["Kuching"]],["Malacca",["Malacca City"]]],
-th:[["Bangkok",["Bangkok"]],["Chiang Mai",["Chiang Mai"]],["Phuket",["Phuket Town","Patong"]],["Chonburi",["Pattaya","Chonburi"]],["Khon Kaen",["Khon Kaen"]],["Songkhla",["Hat Yai","Songkhla"]]],
-vn:[["Ho Chi Minh City",["Ho Chi Minh City"]],["Hanoi",["Hanoi"]],["Da Nang",["Da Nang"]],["Hai Phong",["Hai Phong"]],["Can Tho",["Can Tho"]],["Khanh Hoa",["Nha Trang"]]],
-ph:[["Metro Manila",["Manila","Quezon City","Makati"]],["Cebu",["Cebu City","Mandaue"]],["Davao del Sur",["Davao City"]],["Iloilo",["Iloilo City"]],["Pampanga",["Angeles","San Fernando"]]],
-sg:[["Singapore",["Singapore","Jurong","Woodlands","Tampines"]]],
-mm:[["Yangon",["Yangon"]],["Mandalay",["Mandalay"]],["Naypyidaw",["Naypyidaw"]],["Shan",["Taunggyi"]]],
-kh:[["Phnom Penh",["Phnom Penh"]],["Siem Reap",["Siem Reap"]],["Battambang",["Battambang"]],["Preah Sihanouk",["Sihanoukville"]]],
-kz:[["Almaty",["Almaty"]],["Astana",["Astana"]],["Shymkent",["Shymkent"]],["Karaganda",["Karaganda"]],["Aktobe",["Aktobe"]]],
-uz:[["Tashkent",["Tashkent"]],["Samarkand",["Samarkand"]],["Bukhara",["Bukhara"]],["Andijan",["Andijan"]],["Fergana",["Fergana"]]],
-az:[["Baku",["Baku"]],["Ganja",["Ganja"]],["Sumqayit",["Sumqayit"]]],
-ge:[["Tbilisi",["Tbilisi"]],["Adjara",["Batumi"]],["Imereti",["Kutaisi"]]],
-am:[["Yerevan",["Yerevan"]],["Shirak",["Gyumri"]],["Lori",["Vanadzor"]]],
+sa:[["Riyadh",["Riyadh","Al Kharj","Dawadmi"]],["Makkah",["Makkah","Jeddah","Taif"]],["Madinah",["Madinah","Yanbu","AlUla"]],["Eastern Province",["Dammam","Khobar","Dhahran","Jubail","Hofuf"]],["Asir",["Abha","Khamis Mushait"]],["Tabuk",["Tabuk","Neom"]],["Qassim",["Buraidah","Unaizah"]]],
+qa:[["Doha",["Doha","West Bay","The Pearl"]],["Al Rayyan",["Al Rayyan"]],["Al Wakrah",["Al Wakrah","Mesaieed"]],["Al Khor",["Al Khor","Lusail"]]],
+kw:[["Capital",["Kuwait City"]],["Hawalli",["Hawalli","Salmiya"]],["Farwaniya",["Farwaniya"]],["Ahmadi",["Ahmadi","Fahaheel"]],["Jahra",["Jahra"]]],
+om:[["Muscat",["Muscat","Seeb","Muttrah"]],["Dhofar",["Salalah"]],["Musandam",["Khasab"]],["Al Batinah North",["Sohar"]],["Ad Dakhiliyah",["Nizwa"]]],
+bh:[["Capital",["Manama"]],["Muharraq",["Muharraq"]],["Northern",["Budaiya"]],["Southern",["Riffa","Isa Town"]]],
+in:[["Delhi",["New Delhi"]],["Maharashtra",["Mumbai","Pune","Nagpur"]],["Punjab",["Ludhiana","Amritsar","Jalandhar"]],["Uttar Pradesh",["Lucknow","Kanpur","Agra","Noida"]],["West Bengal",["Kolkata","Howrah"]],["Tamil Nadu",["Chennai","Coimbatore"]],["Karnataka",["Bengaluru","Mysuru"]],["Kerala",["Kochi","Thiruvananthapuram"]],["Gujarat",["Ahmedabad","Surat","Vadodara"]],["Rajasthan",["Jaipur","Jodhpur","Udaipur"]],["Telangana",["Hyderabad"]],["Bihar",["Patna","Gaya"]],["Haryana",["Gurugram","Faridabad"]]],
+bd:[["Dhaka",["Dhaka","Gazipur"]],["Chattogram",["Chattogram","Cox's Bazar"]],["Khulna",["Khulna"]],["Rajshahi",["Rajshahi"]],["Sylhet",["Sylhet"]],["Barishal",["Barishal"]],["Rangpur",["Rangpur"]]],
+af:[["Kabul",["Kabul"]],["Herat",["Herat"]],["Kandahar",["Kandahar"]],["Balkh",["Mazar-i-Sharif"]],["Nangarhar",["Jalalabad"]]],
+lk:[["Western",["Colombo","Negombo"]],["Central",["Kandy"]],["Southern",["Galle","Matara"]],["Northern",["Jaffna"]]],
+np:[["Bagmati",["Kathmandu","Lalitpur"]],["Gandaki",["Pokhara"]],["Lumbini",["Butwal"]],["Koshi",["Biratnagar"]]],
+ir:[["Tehran",["Tehran"]],["Isfahan",["Isfahan"]],["Fars",["Shiraz"]],["Razavi Khorasan",["Mashhad"]],["East Azerbaijan",["Tabriz"]],["Qom",["Qom"]]],
+iq:[["Baghdad",["Baghdad"]],["Basra",["Basra"]],["Erbil",["Erbil"]],["Nineveh",["Mosul"]],["Najaf",["Najaf"]],["Karbala",["Karbala"]]],
+ye:[["Sanaa",["Sanaa"]],["Aden",["Aden"]],["Taiz",["Taiz"]],["Hudaydah",["Hudaydah"]]],
+jo:[["Amman",["Amman"]],["Irbid",["Irbid"]],["Zarqa",["Zarqa"]],["Aqaba",["Aqaba"]]],
+lb:[["Beirut",["Beirut"]],["Mount Lebanon",["Jounieh","Byblos"]],["North",["Tripoli"]],["South",["Sidon","Tyre"]]],
+sy:[["Damascus",["Damascus"]],["Aleppo",["Aleppo"]],["Homs",["Homs"]],["Latakia",["Latakia"]]],
+il:[["Tel Aviv",["Tel Aviv"]],["Jerusalem",["Jerusalem"]],["Haifa",["Haifa"]],["Southern",["Beersheba","Eilat"]]],
+ps:[["Gaza",["Gaza City","Khan Yunis","Rafah"]],["West Bank",["Ramallah","Nablus","Hebron","Bethlehem"]]],
+tr:[["Istanbul",["Istanbul"]],["Ankara",["Ankara"]],["Izmir",["Izmir"]],["Antalya",["Antalya","Alanya"]],["Bursa",["Bursa"]],["Konya",["Konya"]]],
+cn:[["Beijing",["Beijing"]],["Shanghai",["Shanghai"]],["Guangdong",["Guangzhou","Shenzhen"]],["Zhejiang",["Hangzhou"]],["Sichuan",["Chengdu"]],["Hong Kong",["Hong Kong"]]],
+jp:[["Tokyo",["Tokyo"]],["Osaka",["Osaka"]],["Kyoto",["Kyoto"]],["Hokkaido",["Sapporo"]],["Aichi",["Nagoya"]],["Fukuoka",["Fukuoka"]]],
+kr:[["Seoul",["Seoul"]],["Busan",["Busan"]],["Incheon",["Incheon"]],["Daegu",["Daegu"]],["Jeju",["Jeju City"]]],
+id:[["Jakarta",["Jakarta"]],["West Java",["Bandung","Bogor"]],["East Java",["Surabaya","Malang"]],["Bali",["Denpasar","Ubud"]],["North Sumatra",["Medan"]]],
+my:[["Kuala Lumpur",["Kuala Lumpur"]],["Selangor",["Shah Alam","Petaling Jaya"]],["Penang",["George Town"]],["Johor",["Johor Bahru"]],["Sabah",["Kota Kinabalu"]],["Sarawak",["Kuching"]]],
+th:[["Bangkok",["Bangkok"]],["Chiang Mai",["Chiang Mai"]],["Phuket",["Phuket Town","Patong"]],["Chonburi",["Pattaya"]]],
+vn:[["Ho Chi Minh City",["Ho Chi Minh City"]],["Hanoi",["Hanoi"]],["Da Nang",["Da Nang"]],["Hai Phong",["Hai Phong"]]],
+ph:[["Metro Manila",["Manila","Quezon City","Makati"]],["Cebu",["Cebu City"]],["Davao del Sur",["Davao City"]]],
+sg:[["Singapore",["Singapore","Jurong","Woodlands"]]],
+mm:[["Yangon",["Yangon"]],["Mandalay",["Mandalay"]],["Naypyidaw",["Naypyidaw"]]],
+kh:[["Phnom Penh",["Phnom Penh"]],["Siem Reap",["Siem Reap"]],["Battambang",["Battambang"]]],
+kz:[["Almaty",["Almaty"]],["Astana",["Astana"]],["Shymkent",["Shymkent"]]],
+uz:[["Tashkent",["Tashkent"]],["Samarkand",["Samarkand"]],["Bukhara",["Bukhara"]]],
+az:[["Baku",["Baku"]],["Ganja",["Ganja"]]],
+ge:[["Tbilisi",["Tbilisi"]],["Adjara",["Batumi"]]],
+am:[["Yerevan",["Yerevan"]],["Shirak",["Gyumri"]]],
 mv:[["Male",["Male","Hulhumale"]],["Addu",["Addu City"]]],
-bt:[["Thimphu",["Thimphu"]],["Paro",["Paro"]],["Punakha",["Punakha"]]],
-mn:[["Ulaanbaatar",["Ulaanbaatar"]],["Darkhan-Uul",["Darkhan"]],["Orkhon",["Erdenet"]]],
-tw:[["Taipei",["Taipei"]],["Kaohsiung",["Kaohsiung"]],["Taichung",["Taichung"]],["Tainan",["Tainan"]]],
-hk:[["Hong Kong",["Hong Kong","Kowloon","New Territories"]]]
+bt:[["Thimphu",["Thimphu"]],["Paro",["Paro"]]],
+mn:[["Ulaanbaatar",["Ulaanbaatar"]],["Darkhan-Uul",["Darkhan"]]],
+tw:[["Taipei",["Taipei"]],["Kaohsiung",["Kaohsiung"]],["Taichung",["Taichung"]]]
 };
+const statePrices={Punjab:50000,Sindh:40000,Dubai:80000,"Abu Dhabi":75000,Sharjah:45000,Riyadh:70000,Makkah:70000,Doha:65000,Delhi:60000,Maharashtra:65000,Tokyo:90000,Beijing:85000,Shanghai:85000,Istanbul:60000,Kabul:20000,Dhaka:35000};
+function statePrice(code,name,i){return statePrices[name]||(30000-i*2000>10000?30000-i*2000:10000)}
 
-const langMap={pk:'Urdu',ae:'Arabic',sa:'Arabic',qa:'Arabic',kw:'Arabic',om:'Arabic',bh:'Arabic',eg:'Arabic',iq:'Arabic',jo:'Arabic',lb:'Arabic',sy:'Arabic',ye:'Arabic',ps:'Arabic',in:'Hindi',bd:'Bengali',af:'Pashto',ir:'Persian',tr:'Turkish',cn:'Chinese',jp:'Japanese',kr:'Korean',gb:'English',us:'English',au:'English',de:'German',fr:'French',it:'Italian',es:'Spanish',pt:'Portuguese',ru:'Russian',id:'Indonesian',my:'Malay',th:'Thai',vn:'Vietnamese',ph:'Filipino',lk:'Sinhala',np:'Nepali',mm:'Burmese',kh:'Khmer'};
+const langMap={pk:'Urdu',ae:'Arabic',sa:'Arabic',qa:'Arabic',kw:'Arabic',om:'Arabic',bh:'Arabic',iq:'Arabic',jo:'Arabic',lb:'Arabic',sy:'Arabic',ye:'Arabic',ps:'Arabic',in:'Hindi',bd:'Bengali',af:'Pashto',ir:'Persian',tr:'Turkish',cn:'Chinese',jp:'Japanese',kr:'Korean',gb:'English',us:'English',au:'English',de:'German',fr:'French',it:'Italian',es:'Spanish',ru:'Russian',id:'Indonesian',my:'Malay',th:'Thai',vn:'Vietnamese',ph:'Filipino',lk:'Sinhala',np:'Nepali',mm:'Burmese',kh:'Khmer'};
 const high=['us','gb','au','ca','de','fr','ch','nl','se','no','dk','nz','jp','sg'];
 const medium=['ae','sa','qa','kw','it','es','pt','ie','fi','be','at','kr','cn','tr','my','th'];
 function priceOf(c){return c=='pk'?0:high.includes(c)?50000:medium.includes(c)?15000:5000}
@@ -178,9 +185,9 @@ const $=id=>document.getElementById(id);
 const byCode=c=>countries.find(x=>x[0]==c)||countries[0];
 let user=JSON.parse(localStorage.getItem('user')||'null');
 function isVerified(){return user&&(user.owner||user.phone==user.orig||user.phone==user.res)}
-function save(){$('coins').textContent=coins;localStorage.setItem('coins',coins)}
+function save(){$('coins').textContent=coins;localStorage.setItem('coins',coins);localStorage.setItem('stateOwners',JSON.stringify(stateOwners))}
 function addCoins(n){coins+=n;save();alert('+'+n+' coins mil gaye 🪙')}
-function buyCoins(){addCoins(10000)}
+function buyCoins(){addCoins(50000)}
 function go(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));$(id).classList.add('on');window.scrollTo(0,0)}
 function quiz(ok){if(ok){coins+=1000;save();$('quizMsg').textContent='Sahi jawab! 🎉 +1000 coins'}else $('quizMsg').textContent='Galat, phir try karo'}
 function doSpin(){let i=0;let t=setInterval(()=>{let c=countries[Math.floor(Math.random()*countries.length)];
@@ -190,41 +197,53 @@ if(++i>14){clearInterval(t);coins+=500;save();$('spinMsg').textContent='+500 coi
 let insideCode='pk';
 function enterCountry(code){
  insideCode=code;let c=byCode(code);
- $('insideHead').innerHTML='<img src="https://flagcdn.com/w320/'+code+'.png" style="width:150px;border-radius:12px"><div class="big">'+c[1]+'</div><p>Language: <b>'+c[2]+'</b></p><button class="chat" onclick="alert(\''+c[1].replace(/'/g,'')+' Chat me welcome!\')">💬 Enter Chat</button>';
+ $('insideHead').innerHTML='<img src="https://flagcdn.com/w320/'+code+'.png" style="width:150px;border-radius:12px"><div class="big">'+c[1]+'</div><p>Language: <b>'+c[2]+'</b></p><p>👑 Country Owner: <b>Zaib</b></p><button class="chat" onclick="alert(\''+c[1].replace(/'/g,'')+' Chat me welcome!\')">💬 Enter Chat</button>';
  let list=places[code];
- if(!list){$('insideBody').innerHTML='<div class="box"><div class="big">🏙️ State aur City</div><p>Is mulk ke State aur City jald aa rahe hain.<br>Filhal Asia aur Middle East ready hain.</p></div>';}
+ if(!list){$('insideBody').innerHTML='<div class="box"><div class="big">🏙️ State Sale</div><p>Is mulk ke State jald aa rahe hain.<br>Filhal Asia aur Middle East ready hain.</p></div>';}
  else{
-  $('insideBody').innerHTML='<div class="msg">📍 State / Province chuno:</div>'+list.map((s,i)=>'<button class="place" onclick="showCities('+i+')">📍 '+s[0]+' <span style="float:right">'+s[1].length+' city ›</span></button>').join('');
+  $('insideBody').innerHTML='<div class="msg">🏷️ State Sale - jo khareede wo Owner:</div>'+list.map((s,i)=>{
+   let key=code+':'+s[0];let owner=stateOwners[key];let p=statePrice(code,s[0],i);
+   return '<div class="place"><b>📍 '+s[0]+'</b><br>'
+   +(owner?'<span class="sold">👑 Owner: '+owner+'</span>':'<span class="price">🏷️ Sale: 🪙 '+p.toLocaleString()+' coins</span>')
+   +'<br>'+(owner?'':'<button class="sale" onclick="buyState('+i+')">🛒 Buy State</button>')
+   +'<button class="view" onclick="showCities('+i+')">🏙️ City Dekho ('+s[1].length+')</button></div>';
+  }).join('');
  }
  go('inside');
 }
+function buyState(i){
+ let s=places[insideCode][i];let p=statePrice(insideCode,s[0],i);
+ if(coins<p){alert('Coins kam hain!\n'+s[0]+' ki price 🪙 '+p.toLocaleString()+' hai\nTumhare paas 🪙 '+coins.toLocaleString()+' hain\nUpar Buy Coins dabao');return}
+ if(!confirm(s[0]+' khareedna hai?\nPrice: 🪙 '+p.toLocaleString()+' coins'))return;
+ coins-=p;stateOwners[insideCode+':'+s[0]]=(user?user.name:'Player');save();showUser();
+ alert('🎉 Mubarak ho!\nTum ab 👑 '+s[0]+' ke Owner ho');
+ enterCountry(insideCode);
+}
 function showCities(i){
- let s=places[insideCode][i];let c=byCode(insideCode);
+ let s=places[insideCode][i];let c=byCode(insideCode);let owner=stateOwners[insideCode+':'+s[0]];
  $('insideBody').innerHTML='<button class="chat" onclick="enterCountry(\''+insideCode+'\')">⬅ Sare State</button>'
- +'<div class="msg">🏙️ '+s[0]+', '+c[1]+' ke City:</div>'
+ +'<div class="msg">🏙️ '+s[0]+', '+c[1]+(owner?' - 👑 Owner: '+owner:'')+'</div>'
  +s[1].map(city=>'<div class="city">🏙️ <b>'+city+'</b><span style="float:right">›</span></div>').join('')
- +'<div class="msg">Tehsil aur Village baad wale update me ayenge</div>';
+ +'<div class="msg">City Sale agle update me ayegi</div>';
  window.scrollTo(0,0);
 }
-
 function draw(){
- let q=$('search').value.toLowerCase();$('list').innerHTML='';
- let shown=countries.filter(c=>c[1].toLowerCase().includes(q));
+ let q=$('search').value.toLowerCase().trim();$('list').innerHTML='';
+ let shown=countries.filter(c=>c[1].toLowerCase().includes(q)||alias[q]==c[0]);
  $('count').textContent='🌍 Total '+countries.length+' mulk hain';
  shown.slice(0,60).forEach(c=>{
   let d=document.createElement('div');d.className='card';
   let mine=user&&(c[0]==user.orig||c[0]==user.res);
-  let hasVisa=visas.includes(c[0]);
   let tag=c[0]==(user&&user.orig)?'<p class="free">✔ Original Country - Entry FREE</p>'
         :c[0]==(user&&user.res)?'<p class="free">🏠 Residency - Entry FREE</p>'
-        :hasVisa?'<p class="free">🛂 Visa hai - Entry FREE</p>'
         :'<p class="price">Visa: 🪙 '+priceOf(c[0]).toLocaleString()+' coins</p>';
-  let hasPlaces=places[c[0]]?'<p class="free">📍 State aur City ready hain</p>':'';
+  let hasPlaces=places[c[0]]?'<p class="free">🏷️ State Sale chal rahi hai</p>':'';
   d.innerHTML='<img src="https://flagcdn.com/w160/'+c[0]+'.png" onerror="this.style.display=\'none\'"><div><h3>'+c[1]+'</h3><p>Language: '+c[2]+'</p>'+tag+hasPlaces
    +'<button class="chat" onclick="enterCountry(\''+c[0]+'\')">🚪 Enter Country</button></div>'
    +'<button class="green" onclick="enterCountry(\''+c[0]+'\')">'+(mine?'Entry FREE':'Enter')+'</button>';
   $('list').appendChild(d);
  });
+ if(!shown.length)$('list').innerHTML='<div class="msg">Mulk nahi mila. UAE, USA, UK likh kar bhi try karo</div>';
  if(shown.length>60)$('list').innerHTML+='<div class="msg">Aur mulk dekhne ke liye Search me naam likho 🔍</div>';
 }
 function fillSelects(){
@@ -235,7 +254,7 @@ function fillSelects(){
 function showTab(t){$('tabUp').className=t=='up'?'on':'';$('tabIn').className=t=='in'?'on':'';
 $('formUp').style.display=t=='up'?'block':'none';$('formIn').style.display=t=='in'?'block':'none';
 if(t=='in'&&user&&user.name)$('iname').value=user.name.replace('👑 ','');}
-function ownerLogin(){user={name:'👑 Owner',orig:'pk',res:'ae',phone:'ae',owner:true};localStorage.setItem('user',JSON.stringify(user));showUser()}
+function ownerLogin(){user={name:'👑 Zaib',orig:'pk',res:'ae',phone:'ae',owner:true};localStorage.setItem('user',JSON.stringify(user));showUser()}
 function signIn(){if(!user||!user.orig){$('inMsg').textContent='Account nahi hai, pehle Sign Up karo';showTab('up');return}
 if($('iname').value.trim().toLowerCase()!=user.name.replace('👑 ','').toLowerCase()){$('inMsg').textContent='Naam galat hai';return}showUser()}
 function showUser(){
@@ -250,6 +269,8 @@ function showUser(){
  +'<br>Original: <img src="https://flagcdn.com/w160/'+o[0]+'.png"> <b>'+o[1]+'</b> - Entry FREE'
  +'<br>Residency: <img src="https://flagcdn.com/w160/'+r[0]+'.png"> <b>'+r[1]+'</b> - Entry FREE'
  +'<br>📱 Phone Code: <b>'+byCode(user.phone)[4]+' '+byCode(user.phone)[1]+'</b>';
+ let mine=Object.keys(stateOwners).filter(k=>stateOwners[k]==user.name);
+ $('myStates').innerHTML=mine.length?mine.map(k=>{let p=k.split(':');return '👑 '+p[1]+' ('+byCode(p[0])[1]+')'}).join('<br>'):'Abhi koi state nahi khareeda';
  $('myVisas').innerHTML=visas.length?visas.map(c=>byCode(c)[1]+' 🛂').join('<br>'):'Abhi koi visa nahi';
  draw();
 }
