@@ -50,13 +50,23 @@ nav button{background:none;border:0;color:#fff;font-size:14px;cursor:pointer}
 .authbar button{flex:1;padding:14px;border:0;border-radius:12px;font-size:17px;font-weight:bold;cursor:pointer;color:#000;background:linear-gradient(#ffc400,#ff9d00)}
 .authbar button:last-child{background:#10265c;color:#fff;border:2px solid #ffc400}
 .back{background:#10265c;color:#fff;border:2px solid #ffc400;padding:11px 18px;border-radius:12px;font-weight:bold;cursor:pointer;margin-bottom:14px}
+#chatBox{background:#081a44;border:2px solid #1c3a7a;border-radius:16px;padding:14px;height:420px;overflow-y:auto;margin-bottom:12px}
+.bubble{background:#10265c;border-radius:14px;padding:10px 13px;margin:8px 0;max-width:85%;line-height:1.45}
+.bubble.me{background:#005c4b;margin-left:auto}
+.bubble b{color:#ffc400}
+.bubble audio{width:220px;max-width:100%;margin-top:6px}
+.chatbar{display:flex;gap:8px}
+.chatbar input{flex:1;padding:14px;border-radius:24px;border:0;font-size:16px;min-width:0}
+.chatbar button{border:0;border-radius:50%;width:52px;height:52px;font-size:21px;cursor:pointer;flex:none}
+#micBtn{background:#10265c;color:#fff;border:2px solid #ffc400}
+#micBtn.rec{background:#d50000;color:#fff}
+#sendBtn{background:#00c853;color:#fff}
 </style>
 </head>
 <body>
 
 <div id="welcome"><div class="wbox">
-<h2>🌍 Welcome!</h2>
-<p>The World Game</p>
+<h2>🌍 Welcome!</h2><p>The World Game</p>
 <button class="ownerbtn" onclick="ownerLogin()">👑 Owner Login</button>
 <p>Owner has no Sign Up</p>
 <div class="tabs">
@@ -64,21 +74,18 @@ nav button{background:none;border:0;color:#fff;font-size:14px;cursor:pointer}
 <button id="tabIn" onclick="showTab('in')">Sign In</button>
 </div>
 <div id="formUp">
-<label>👤 Your Name</label>
-<input id="wname" placeholder="Write your name">
+<label>👤 Your Name</label><input id="wname" placeholder="Write your name">
 <label>🌍 Original Country</label>
 <select id="worig" onchange="wflag1.src='https://flagcdn.com/w160/'+this.value+'.png'"></select>
 <img id="wflag1" src="https://flagcdn.com/w160/pk.png">
 <label>🏠 Residency Country</label>
 <select id="wres" onchange="wflag2.src='https://flagcdn.com/w160/'+this.value+'.png'"></select>
 <img id="wflag2" src="https://flagcdn.com/w160/ae.png">
-<label>📱 Phone Code</label>
-<select id="wphone"></select>
+<label>📱 Phone Code</label><select id="wphone"></select>
 <button class="buy" onclick="saveUser()">✅ Sign Up - Start Game</button>
 </div>
 <div id="formIn" style="display:none">
-<label>👤 Your Name</label>
-<input id="iname" placeholder="Write your name">
+<label>👤 Your Name</label><input id="iname" placeholder="Write your name">
 <div class="msg" id="inMsg"></div>
 <button class="buy" onclick="signIn()">✅ Sign In - Start Game</button>
 <p>No account? Press <b>Sign Up</b> above</p>
@@ -110,6 +117,19 @@ nav button{background:none;border:0;color:#fff;font-size:14px;cursor:pointer}
 <div id="statesList"></div>
 </div>
 
+<div id="chatroom" class="page">
+<button class="back" onclick="go(chatBack)">⬅ Back</button>
+<div class="big" id="chatTitle">💬 Chat Room</div>
+<p class="msg">Write in any language. Text and voice both work.</p>
+<div id="chatBox"></div>
+<div class="chatbar">
+<button id="micBtn" onclick="toggleVoice()" title="Voice message">🎤</button>
+<input id="chatInput" placeholder="Write a message..." onkeydown="if(event.key=='Enter')sendMsg()">
+<button id="sendBtn" onclick="sendMsg()" title="Send">➤</button>
+</div>
+<div class="msg" id="voiceMsg"></div>
+</div>
+
 <div id="offers" class="page"><div class="box"><div class="big">🔥 Offers</div><p>Everything is FREE for Owner 👑</p><button class="buy" onclick="addCoins(5000)">Get FREE 5000 Coins</button></div></div>
 <div id="spin" class="page"><div class="box"><div class="big">🎡 Spin</div><div class="big" id="spinResult">?</div><div class="msg" id="spinMsg"></div><button class="buy" onclick="doSpin()">Spin</button></div></div>
 <div id="visa" class="page">
@@ -133,13 +153,9 @@ nav button{background:none;border:0;color:#fff;font-size:14px;cursor:pointer}
 let coins=+(localStorage.getItem('coins')||10000);
 let visas=JSON.parse(localStorage.getItem('visas')||'[]');
 let stateOwners=JSON.parse(localStorage.getItem('stateOwners')||'{}');
+let chatRoom='',chatBack='home',recorder=null,voiceChunks=[];
 const INFO={pk:['Urdu','+92'],af:['Pashto','+93'],ae:['Arabic','+971'],sa:['Arabic','+966'],in:['Hindi','+91'],gb:['English','+44'],us:['English','+1'],au:['English','+61'],ca:['English','+1'],bd:['Bengali','+880'],cn:['Chinese','+86'],jp:['Japanese','+81'],de:['German','+49'],fr:['French','+33'],qa:['Arabic','+974'],kw:['Arabic','+965'],om:['Arabic','+968'],tr:['Turkish','+90'],ir:['Persian','+98'],iq:['Arabic','+964'],eg:['Arabic','+20'],np:['Nepali','+977'],lk:['Sinhala','+94'],my:['Malay','+60'],id:['Indonesian','+62'],th:['Thai','+66'],kr:['Korean','+82'],ru:['Russian','+7'],it:['Italian','+39'],es:['Spanish','+34'],pt:['Portuguese','+351'],nl:['Dutch','+31'],ch:['German','+41'],se:['Swedish','+46'],no:['Norwegian','+47'],dk:['Danish','+45'],nz:['English','+64'],sg:['English','+65']};
-let countries=[
-['pk','Pakistan','Urdu',0,'+92'],['af','Afghanistan','Pashto',0,'+93'],
-['ae','United Arab Emirates','Arabic',0,'+971'],['sa','Saudi Arabia','Arabic',0,'+966'],
-['in','India','Hindi',0,'+91'],['gb','United Kingdom','English',0,'+44'],
-['us','United States','English',0,'+1'],['au','Australia','English',0,'+61']
-];
+let countries=[['pk','Pakistan','Urdu',0,'+92'],['af','Afghanistan','Pashto',0,'+93'],['ae','United Arab Emirates','Arabic',0,'+971'],['sa','Saudi Arabia','Arabic',0,'+966'],['in','India','Hindi',0,'+91'],['gb','United Kingdom','English',0,'+44'],['us','United States','English',0,'+1'],['au','Australia','English',0,'+61']];
 const STATES={
 pk:[["Punjab",["Lahore","Faisalabad","Rawalpindi","Multan","Gujranwala"]],["Sindh",["Karachi","Hyderabad","Sukkur","Larkana"]],["Khyber Pakhtunkhwa",["Peshawar","Mardan","Abbottabad","Swat"]],["Balochistan",["Quetta","Gwadar","Turbat"]],["Gilgit-Baltistan",["Gilgit","Skardu","Hunza"]],["Azad Kashmir",["Muzaffarabad","Mirpur"]],["Islamabad",["Islamabad"]]],
 ae:[["Dubai",["Dubai"]],["Abu Dhabi",["Abu Dhabi","Al Ain"]],["Sharjah",["Sharjah","Khor Fakkan"]],["Ajman",["Ajman"]],["Ras Al Khaimah",["Ras Al Khaimah"]],["Fujairah",["Fujairah"]],["Umm Al Quwain",["Umm Al Quwain"]]],
@@ -155,6 +171,7 @@ function priceOf(c){return c=='pk'?0:high.includes(c)?50000:medium.includes(c)?1
 function statePrice(code,i){return code=='ae'?30000:code=='us'||code=='gb'?25000:10000+(i*1000)}
 const $=id=>document.getElementById(id);
 const byCode=c=>countries.find(x=>x[0]==c)||countries[0];
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 let user=JSON.parse(localStorage.getItem('user')||'null');
 function isVerified(){return user&&(user.owner||user.phone==user.orig||user.phone==user.res)}
 function save(){$('coins').textContent=coins.toLocaleString();localStorage.setItem('coins',coins)}
@@ -180,8 +197,8 @@ function openStates(code,name){
   let key=code+':'+s[0],owner=stateOwners[key],p=statePrice(code,i);
   let d=document.createElement('div');d.className='card';
   d.innerHTML='<div><h3>'+s[0]+'</h3><p>Cities: '+s[1].join(', ')+'</p>'
-   +(owner?'<p class="free">👑 Owner: '+owner+'</p>':'<p class="price">Price: 🪙 '+p.toLocaleString()+' coins</p>')
-   +'<button class="chat" onclick="alert(\'Welcome to '+s[0]+' Chat!\')">💬 Enter Chat</button></div>'
+   +(owner?'<p class="free">👑 Owner: '+esc(owner)+'</p>':'<p class="price">Price: 🪙 '+p.toLocaleString()+' coins</p>')
+   +'<button class="chat" onclick="openChat(\''+name.replace(/'/g,'')+' - '+s[0].replace(/'/g,'')+'\',\'states\')">💬 Enter Chat</button></div>'
    +(owner?'':'<button class="green" onclick="buyState(\''+code+'\',\''+name.replace(/'/g,'')+'\',\''+s[0].replace(/'/g,'')+'\','+p+')">Buy State</button>');
   $('statesList').appendChild(d);
  });
@@ -196,6 +213,51 @@ function buyState(code,country,state,p){
  localStorage.setItem('stateOwners',JSON.stringify(stateOwners));
  alert('👑 You are now Owner of '+state+'!');
  openStates(code,country);
+}
+function openChat(room,back){
+ chatRoom=room;chatBack=back||'home';go('chatroom');
+ $('chatTitle').textContent='💬 '+room+' Chat Room';
+ $('chatBox').innerHTML='';
+ addBubble('System','Welcome to '+room+'! Write in any language 🌍',false);
+ let saved=JSON.parse(localStorage.getItem('chat:'+room)||'[]');
+ saved.forEach(m=>addBubble(m[0],m[1],m[0]==(user&&user.name)));
+ $('chatBox').scrollTop=$('chatBox').scrollHeight;
+}
+function addBubble(name,text,me){
+ let d=document.createElement('div');d.className='bubble'+(me?' me':'');
+ d.innerHTML='<b>'+esc(name)+'</b><br>'+esc(text);
+ $('chatBox').appendChild(d);
+ $('chatBox').scrollTop=$('chatBox').scrollHeight;
+}
+function sendMsg(){
+ let text=$('chatInput').value.trim();if(!text)return;
+ let name=user?user.name:'Guest';
+ addBubble(name,text,true);
+ let saved=JSON.parse(localStorage.getItem('chat:'+chatRoom)||'[]');
+ saved.push([name,text]);localStorage.setItem('chat:'+chatRoom,JSON.stringify(saved.slice(-50)));
+ $('chatInput').value='';
+ setTimeout(()=>addBubble('Ahmed 🇦🇪','Welcome! 👋',false),900);
+}
+async function toggleVoice(){
+ if(recorder&&recorder.state=='recording'){recorder.stop();return}
+ try{
+  let stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  recorder=new MediaRecorder(stream);voiceChunks=[];
+  recorder.ondataavailable=e=>voiceChunks.push(e.data);
+  recorder.onstop=()=>{
+   stream.getTracks().forEach(t=>t.stop());
+   $('micBtn').classList.remove('rec');$('micBtn').textContent='🎤';
+   $('voiceMsg').textContent='';
+   let url=URL.createObjectURL(new Blob(voiceChunks,{type:'audio/webm'}));
+   let d=document.createElement('div');d.className='bubble me';
+   d.innerHTML='<b>'+esc(user?user.name:'Guest')+'</b><br>🎤 Voice message<br><audio controls src="'+url+'"></audio>';
+   $('chatBox').appendChild(d);
+   $('chatBox').scrollTop=$('chatBox').scrollHeight;
+  };
+  recorder.start();
+  $('micBtn').classList.add('rec');$('micBtn').textContent='⏹';
+  $('voiceMsg').textContent='🔴 Recording... press the red button to send';
+ }catch(e){$('voiceMsg').textContent='Mic is blocked. Press Allow for microphone.'}
 }
 function draw(){
  let q=$('search').value.toLowerCase();$('list').innerHTML='';
@@ -212,7 +274,7 @@ function draw(){
         :c[0]=='pk'?'<p class="free">✔ Entry FREE</p>'
         :'<p class="price">Visa: 🪙 '+priceOf(c[0]).toLocaleString()+' coins</p>';
   let statesBtn=STATES[c[0]]?'<button class="statebtn" onclick="openStates(\''+c[0]+'\',\''+c[1].replace(/'/g,'')+'\')">🏙️ States ('+STATES[c[0]].length+')</button>':'';
-  let right='<div>'+tag+'<button class="chat" onclick="alert(\'Welcome to '+c[1].replace(/'/g,'')+' Chat!\')">💬 Enter Chat</button>'+statesBtn+'</div>'
+  let right='<div>'+tag+'<button class="chat" onclick="openChat(\''+c[1].replace(/'/g,'')+'\',\'home\')">💬 Enter Chat</button>'+statesBtn+'</div>'
    +(c[0]=='pk'?'<button class="green">Not for Sale</button>'
    :'<button class="green" onclick="'+(canEnter?'openStates(\''+c[0]+'\',\''+c[1].replace(/'/g,'')+'\')':'buyVisa(\''+c[0]+'\',\''+c[1].replace(/'/g,'')+'\')')+'">'+(canEnter?'Enter FREE':'Buy Visa')+'</button>');
   d.innerHTML='<img src="https://flagcdn.com/w160/'+c[0]+'.png" onerror="this.style.display=\'none\'"><div><h3>'+c[1]+'</h3><p>Language: '+c[2]+'</p>'+right+'</div>';
@@ -254,11 +316,11 @@ function showUser(){
  let o=byCode(user.orig),r=byCode(user.res),v=isVerified();
  $('profile').style.display='block';
  $('profile').innerHTML='<button onclick="welcome.style.display=\'flex\';showTab(\'up\')">Change</button>'
-  +user.name+' '+(v?'<span class="verified">✔ Verified</span>':'<span class="guest">Guest</span>')
+  +esc(user.name)+' '+(v?'<span class="verified">✔ Verified</span>':'<span class="guest">Guest</span>')
   +'<br><img src="https://flagcdn.com/w160/'+o[0]+'.png"> '+o[1]
   +' &nbsp; 🏠 <img src="https://flagcdn.com/w160/'+r[0]+'.png"> '+r[1];
  $('passport').innerHTML='<div class="big">🛂 My Passport</div>'
-  +'👤 Name: <b>'+user.name+'</b> '+(v?'<span class="verified">✔ Verified</span>':'<span class="guest">Guest</span>')
+  +'👤 Name: <b>'+esc(user.name)+'</b> '+(v?'<span class="verified">✔ Verified</span>':'<span class="guest">Guest</span>')
   +'<br>Original: <img src="https://flagcdn.com/w160/'+o[0]+'.png"> <b>'+o[1]+'</b> - Entry FREE'
   +'<br>Residency: <img src="https://flagcdn.com/w160/'+r[0]+'.png"> <b>'+r[1]+'</b> - Entry FREE'
   +'<br>📱 Phone Code: <b>'+byCode(user.phone)[4]+' '+byCode(user.phone)[1]+'</b>';
@@ -269,11 +331,9 @@ function saveUser(){
  user={name:$('wname').value.trim()||'Player',orig:$('worig').value,res:$('wres').value,phone:$('wphone').value};
  localStorage.setItem('user',JSON.stringify(user));showUser();
 }
-/* ALL COUNTRIES load karo - flag wali website se, ye band nahi hoti */
 fetch('https://flagcdn.com/en/codes.json')
 .then(r=>r.json()).then(data=>{
- countries=Object.keys(data)
-  .filter(code=>code.length==2)
+ countries=Object.keys(data).filter(code=>code.length==2)
   .map(code=>[code,data[code],INFO[code]?INFO[code][0]:'English',0,INFO[code]?INFO[code][1]:'+'])
   .sort((a,b)=>a[1].localeCompare(b[1]));
  let pk=countries.findIndex(c=>c[0]=='pk');
