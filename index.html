@@ -21,6 +21,7 @@ box-shadow:inset -35px -15px 45px rgba(0,0,0,.85),inset 18px 12px 30px rgba(255,
 .profile button{float:right;background:#ffc400;border:0;padding:7px 14px;border-radius:18px;font-weight:bold;cursor:pointer}
 .verified{color:#00e676}.guest{color:#ffab40}
 .buy{width:100%;background:linear-gradient(#ffc400,#ff9d00);border:0;border-radius:12px;padding:16px;font-size:19px;font-weight:bold;color:#fff;margin:14px 0;cursor:pointer}
+.ownerbtn{width:100%;background:linear-gradient(#ffe082,#ffc400);border:3px solid #fff;border-radius:14px;padding:17px;font-size:21px;font-weight:bold;color:#000;margin:14px 0 4px;cursor:pointer;box-shadow:0 0 22px #ffc400}
 .search{width:100%;padding:15px;border-radius:12px;border:0;font-size:16px;margin-bottom:16px}
 .card{background:linear-gradient(135deg,#0d2b6b,#081a44);border-radius:16px;padding:18px;margin-bottom:16px;display:flex;gap:16px;align-items:center}
 .card img{width:72px;height:50px;object-fit:cover;border-radius:8px}
@@ -57,6 +58,8 @@ nav button{background:none;border:0;color:#fff;font-size:14px;cursor:pointer}
 <div id="welcome"><div class="wbox">
 <h2>🌍 Welcome!</h2>
 <p>The World Game</p>
+<button class="ownerbtn" onclick="ownerLogin()">👑 Owner Login</button>
+<p>Owner ke liye Sign Up nahi hai</p>
 <div class="tabs">
 <button id="tabUp" class="on" onclick="showTab('up')">Sign Up</button>
 <button id="tabIn" onclick="showTab('in')">Sign In</button>
@@ -87,12 +90,10 @@ nav button{background:none;border:0;color:#fff;font-size:14px;cursor:pointer}
 <div class="wrap">
 <h1>🌐 The World Game</h1>
 <div class="globe-box"><div class="globe"></div></div>
-
 <div class="authbar">
 <button onclick="welcome.style.display='flex';showTab('up')">Sign Up</button>
 <button onclick="welcome.style.display='flex';showTab('in')">Sign In</button>
 </div>
-
 <div class="profile" id="profile" style="display:none"></div>
 <div class="bar"><span>🪙 <span id="coins">10000</span></span><span>💵 $<span id="dollars">0</span></span><span>👑 Owner - All Free</span></div>
 <button class="buy" onclick="buyCoins()">🪙 Buy Coins</button>
@@ -141,7 +142,7 @@ const countries=[
 const $=id=>document.getElementById(id);
 const byCode=c=>countries.find(x=>x[0]==c)||countries[0];
 let user=JSON.parse(localStorage.getItem('user')||'null');
-function isVerified(){return user&&(user.phone==user.orig||user.phone==user.res)}
+function isVerified(){return user&&(user.owner||user.phone==user.orig||user.phone==user.res)}
 function save(){$('coins').textContent=coins;localStorage.setItem('coins',coins)}
 function addCoins(n){coins+=n;save();alert('+'+n+' coins mil gaye 🪙')}
 function buyCoins(){addCoins(10000)}
@@ -175,9 +176,13 @@ function showTab(t){
  $('formIn').style.display=t=='in'?'block':'none';
  if(t=='in'&&user&&user.name)$('iname').value=user.name;
 }
+function ownerLogin(){
+ user={name:'👑 Owner',orig:'pk',res:'ae',phone:'ae',owner:true};
+ localStorage.setItem('user',JSON.stringify(user));showUser();
+}
 function signIn(){
  if(!user||!user.orig){$('inMsg').textContent='Account nahi hai, pehle Sign Up karo';showTab('up');return}
- if($('iname').value.trim().toLowerCase()!=user.name.toLowerCase()){
+ if($('iname').value.trim().toLowerCase()!=user.name.replace('👑 ','').toLowerCase()){
   $('inMsg').textContent='Naam galat hai, wohi naam likho jo Sign Up par likha tha';return}
  showUser();
 }
