@@ -18,6 +18,9 @@ h1{font-size:28px;margin:8px 0 14px;text-align:center}
 .profile button{float:right;background:#ffc400;border:0;padding:7px 14px;border-radius:18px;font-weight:bold;cursor:pointer}
 .verified{color:#00e676}.guest{color:#ffab40}
 .buy{width:100%;background:linear-gradient(#ffc400,#ff9d00);border:0;border-radius:12px;padding:16px;font-size:19px;font-weight:bold;color:#fff;margin:14px 0;cursor:pointer}
+.backbtn{width:100%;background:#10265c;border:2px solid #ffc400;border-radius:12px;padding:14px;font-size:17px;font-weight:bold;color:#fff;margin:6px 0;cursor:pointer}
+.stepdots{font-size:20px;letter-spacing:6px;color:#ffc400;margin:10px 0}
+.review{background:#081a44;border-radius:14px;padding:16px;text-align:left;line-height:1.9;margin:12px 0}
 .ownerbtn{width:100%;background:linear-gradient(#ffe082,#ffc400);border:3px solid #fff;border-radius:14px;padding:17px;font-size:21px;font-weight:bold;color:#000;margin:14px 0 4px;cursor:pointer;box-shadow:0 0 22px #ffc400}
 .fbbtn{width:100%;background:#1877f2;border:0;border-radius:12px;padding:16px;font-size:18px;font-weight:bold;color:#fff;margin:10px 0 0;cursor:pointer}
 .gmbtn{width:100%;background:#fff;border:0;border-radius:12px;padding:16px;font-size:18px;font-weight:bold;color:#000;margin:10px 0 0;cursor:pointer}
@@ -100,15 +103,37 @@ nav button{background:none;border:0;color:#fff;font-size:10px;cursor:pointer}
 <button class="gmbtn" onclick="socialLogin('Gmail')">🔴 Continue with Gmail</button>
 <div class="orline">— OR —</div>
 <div class="tabs"><button id="tabUp" class="on" onclick="showTab('up')">Sign Up</button><button id="tabIn" onclick="showTab('in')">Sign In</button></div>
+
 <div id="formUp">
+<div class="stepdots" id="stepDots">● ○ ○</div>
+
+<div id="signupStep1">
+<div class="big">Step 1 of 3<br>Your Details</div>
 <label>👤 Your Name</label><input id="wname" placeholder="Write your name">
+<label>✏️ Username</label><input id="wusername" placeholder="e.g. zaibnoori">
+<label>📱 Phone Code</label><select id="wphone"></select>
+<div class="msg" id="stepMsg"></div>
+<button class="buy" onclick="nextStep(2)">Next ➜ Select Country and City</button>
+</div>
+
+<div id="signupStep2" style="display:none">
+<div class="big">Step 2 of 3<br>Select Country, Then City</div>
 <label>🌍 Original Country</label><select id="worig" onchange="wflag1.src='https://flagcdn.com/w160/'+this.value+'.png';fillCities('orig')"></select><img id="wflag1" src="https://flagcdn.com/w160/pk.png">
 <label>🏙️ Original City</label><select id="worigcity"></select>
 <label>🏠 Residency Country</label><select id="wres" onchange="wflag2.src='https://flagcdn.com/w160/'+this.value+'.png';fillCities('res')"></select><img id="wflag2" src="https://flagcdn.com/w160/ae.png">
 <label>🏙️ Residency City</label><select id="wrescity"></select>
-<label>📱 Phone Code</label><select id="wphone"></select>
-<button class="buy" onclick="saveUser()">✅ Sign Up - Start Game</button>
+<button class="buy" onclick="nextStep(3)">Next ➜ Check Your Details</button>
+<button class="backbtn" onclick="nextStep(1)">⬅ Back to Details</button>
 </div>
+
+<div id="signupStep3" style="display:none">
+<div class="big">Step 3 of 3<br>Check and Complete</div>
+<div class="review" id="signupReview"></div>
+<button class="buy" onclick="saveUser()">✅ Complete Sign Up</button>
+<button class="backbtn" onclick="nextStep(2)">⬅ Back to Country and City</button>
+</div>
+</div>
+
 <div id="formIn" style="display:none">
 <label>👤 Your Name</label><input id="iname" placeholder="Write your name"><div class="msg" id="inMsg"></div>
 <button class="buy" onclick="signIn()">✅ Sign In - Start Game</button><p>No account? Press <b>Sign Up</b> above</p>
@@ -243,16 +268,8 @@ const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 let user=JSON.parse(localStorage.getItem('user')||'null');
 function isVerified(){return user&&(user.owner||user.provider||user.phone==user.orig||user.phone==user.res)}
 function hashNum(text,min,max){let h=0;for(let i=0;i<text.length;i++)h=(h*31+text.charCodeAt(i))%100000;return min+(h%(max-min))}
-function countryTotalUsers(code){
- let total=hashNum('country:'+code,5000,95000);
- if(user&&(user.orig==code||user.res==code))total+=1;
- return total;
-}
-function cityTotalUsers(code,city){
- let total=hashNum('city:'+code+':'+city,200,9000);
- if(user&&((user.orig==code&&user.origCity==city)||(user.res==code&&user.resCity==city)))total+=1;
- return total;
-}
+function countryTotalUsers(code){let total=hashNum('country:'+code,5000,95000);if(user&&(user.orig==code||user.res==code))total+=1;return total}
+function cityTotalUsers(code,city){let total=hashNum('city:'+code+':'+city,200,9000);if(user&&((user.orig==code&&user.origCity==city)||(user.res==code&&user.resCity==city)))total+=1;return total}
 function citiesOf(code){
  if(!STATES[code])return ['Capital City','Other City'];
  let list=[];STATES[code].forEach(s=>s[1].forEach(c=>{if(!list.includes(c))list.push(c)}));return list;
@@ -264,6 +281,20 @@ function fillCities(which){
  select.innerHTML='';
  citiesOf(code).forEach(city=>{let o=document.createElement('option');o.value=city;o.textContent=city;select.appendChild(o)});
  if(old&&citiesOf(code).includes(old))select.value=old;
+}
+function nextStep(step){
+ if(step==2&&!$('wname').value.trim()){$('stepMsg').textContent='Write your name first';return}
+ if(step==2)$('stepMsg').textContent='';
+ [1,2,3].forEach(n=>$('signupStep'+n).style.display=n==step?'block':'none');
+ $('stepDots').textContent=[1,2,3].map(n=>n<=step?'●':'○').join(' ');
+ if(step==3){
+  $('signupReview').innerHTML=
+   '👤 Name: <b>'+esc($('wname').value.trim())+'</b><br>'
+   +'✏️ Username: <b>@'+esc($('wusername').value.trim().replace('@','')||$('wname').value.trim().replace(/\s+/g,'').toLowerCase())+'</b><br>'
+   +'📱 Phone Code: <b>'+byCode($('wphone').value)[4]+' '+byCode($('wphone').value)[1]+'</b><br>'
+   +'🌍 Original: <b>'+esc($('worigcity').value)+', '+byCode($('worig').value)[1]+'</b><br>'
+   +'🏠 Residency: <b>'+esc($('wrescity').value)+', '+byCode($('wres').value)[1]+'</b>';
+ }
 }
 function openCityUsers(code,country,state,city){
  go('cityusers');
@@ -503,7 +534,12 @@ function fillSelects(){
  $('worig').value='pk';$('wres').value='ae';$('wphone').value='ae';if($('videoCountry'))$('videoCountry').value=oldVideo||'pk';
  fillCities('orig');fillCities('res');
 }
-function showTab(t){$('tabUp').className=t=='up'?'on':'';$('tabIn').className=t=='in'?'on':'';$('formUp').style.display=t=='up'?'block':'none';$('formIn').style.display=t=='in'?'block':'none';if(t=='in'&&user&&user.name)$('iname').value=user.name.replace('👑 ','')}
+function showTab(t){
+ $('tabUp').className=t=='up'?'on':'';$('tabIn').className=t=='in'?'on':'';
+ $('formUp').style.display=t=='up'?'block':'none';$('formIn').style.display=t=='in'?'block':'none';
+ if(t=='up')nextStep(1);
+ if(t=='in'&&user&&user.name)$('iname').value=user.name.replace('👑 ','');
+}
 function ownerLogin(){user={name:'👑 Owner',orig:'pk',origCity:'Lahore',res:'ae',resCity:'Dubai',phone:'ae',owner:true};localStorage.setItem('user',JSON.stringify(user));showUser()}
 function socialLogin(provider){let old=user||{};user={name:provider+' User',orig:old.orig||'pk',origCity:old.origCity||'Lahore',res:old.res||'ae',resCity:old.resCity||'Dubai',phone:old.phone||'ae',provider:provider};localStorage.setItem('user',JSON.stringify(user));showUser();alert('✅ Test login with '+provider+' done!')}
 function signIn(){
@@ -530,8 +566,11 @@ function showUser(){
 }
 function saveUser(){
  user={name:$('wname').value.trim()||'Player',orig:$('worig').value,origCity:$('worigcity').value,res:$('wres').value,resCity:$('wrescity').value,phone:$('wphone').value};
- localStorage.setItem('user',JSON.stringify(user));showUser();
- alert('✅ Sign Up done!\n🏙️ '+user.origCity+', '+byCode(user.orig)[1]+'\n🏠 '+user.resCity+', '+byCode(user.res)[1]);
+ profileData.username=$('wusername').value.trim().replace('@','')||user.name.replace(/\s+/g,'').toLowerCase();
+ localStorage.setItem('user',JSON.stringify(user));
+ try{localStorage.setItem('profileData',JSON.stringify(profileData))}catch(e){}
+ showUser();
+ alert('✅ Sign Up Complete!\n👤 '+user.name+' (@'+profileData.username+')\n🏙️ '+user.origCity+', '+byCode(user.orig)[1]+'\n🏠 '+user.resCity+', '+byCode(user.res)[1]);
 }
 fetch('https://flagcdn.com/en/codes.json').then(r=>r.json()).then(data=>{
  countries=Object.keys(data).filter(code=>code.length==2).map(code=>[code,data[code],INFO[code]?INFO[code][0]:'English',0,INFO[code]?INFO[code][1]:'+']).sort((a,b)=>a[1].localeCompare(b[1]));
