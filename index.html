@@ -33,6 +33,7 @@ h1{font-size:28px;margin:8px 0 14px;text-align:center}
 .green{background:#00c853;color:#fff;border:0;padding:11px 18px;border-radius:10px;font-weight:bold;cursor:pointer;margin-left:auto;white-space:nowrap}
 .chat{background:#00b8c9;color:#fff;border:0;padding:9px 16px;border-radius:20px;font-weight:bold;cursor:pointer;margin:8px 6px 0 0}
 .statebtn{background:#ffc400;color:#000;border:0;padding:9px 16px;border-radius:20px;font-weight:bold;cursor:pointer;margin:8px 6px 0 0}
+.videobtn{background:#e91e63;color:#fff;border:0;padding:9px 16px;border-radius:20px;font-weight:bold;cursor:pointer;margin:8px 6px 0 0}
 .hostbtn{background:#e91e63;color:#fff;border:0;padding:9px 16px;border-radius:20px;font-weight:bold;cursor:pointer;margin:8px 6px 0 0}
 .livebtn{width:100%;background:#d50000;border:0;border-radius:12px;padding:15px;font-size:18px;font-weight:bold;color:#fff;margin:10px 0;cursor:pointer}
 .joinbtn{width:100%;background:#10265c;border:2px solid #ffc400;border-radius:12px;padding:15px;font-size:17px;font-weight:bold;color:#fff;margin:10px 0;cursor:pointer}
@@ -43,7 +44,7 @@ h1{font-size:28px;margin:8px 0 14px;text-align:center}
 .wbox2 input,.wbox2 select{width:100%;padding:14px;border-radius:12px;border:0;font-size:16px;margin:6px 0}
 .vcard{background:#0d2b6b;border:2px solid #1c3a7a;border-radius:16px;padding:14px;margin-bottom:16px;text-align:left}
 .vcard video{width:100%;max-height:520px;border-radius:12px;background:#000;margin:10px 0}
-.vcard input{width:100%;padding:13px;border-radius:12px;border:0;font-size:16px;margin:6px 0}
+.vcard img{width:42px;height:30px;object-fit:cover;border-radius:5px;vertical-align:-8px}
 .vbtn{background:#10265c;color:#fff;border:2px solid #ffc400;border-radius:20px;padding:10px 14px;font-weight:bold;cursor:pointer;margin:6px 4px 0 0}
 .vcomment{background:#081a44;border-radius:12px;padding:9px 12px;margin:7px 0}
 nav{position:fixed;left:0;right:0;bottom:0;background:#071233;display:flex;justify-content:space-around;padding:13px 2px;border-top:1px solid #1c3a7a;z-index:9}
@@ -194,20 +195,22 @@ nav button{background:none;border:0;color:#fff;font-size:11px;cursor:pointer}
 </div>
 
 <div id="videos" class="page">
-<div class="big">🎬 Videos</div>
-<p class="msg">Upload a small real video clip, like Facebook Reels. Test version: video shows on your phone only.</p>
+<div class="big" id="videoPageTitle">🎬 Pakistan Videos</div>
+<p class="msg">Every country has its own video page. Video shows only in that country. Share sends it to another country.</p>
 <div class="box wbox2">
-<div class="big">📤 Upload Video</div>
+<label>🌍 Choose Country Page</label>
+<select id="videoCountry" onchange="drawVideos()"></select>
+<div class="big">📤 Upload Video Here</div>
 <label>Choose video from phone</label>
 <input id="videoFile" type="file" accept="video/*" onchange="previewVideo()">
 <video id="videoPreview" controls playsinline style="display:none;width:100%;max-height:420px;border-radius:12px;background:#000;margin:10px 0"></video>
 <label>Caption</label>
 <input id="videoCaption" placeholder="Write caption, e.g. My first video">
-<button class="buy" onclick="postVideo()">🎬 Post Video</button>
+<button class="buy" onclick="postVideo()">🎬 Post Video on this Country Page</button>
 <div class="msg" id="videoMsg"></div>
 </div>
-<div class="big">📺 Video Feed</div>
-<div id="videoFeed"><div class="box">No video yet. Upload your first clip 🎬</div></div>
+<div class="big" id="videoFeedTitle">📺 Videos</div>
+<div id="videoFeed"><div class="box">No video yet on this country page 🎬</div></div>
 </div>
 
 <div id="offers" class="page"><div class="box"><div class="big">🔥 Offers</div><p>Everything is FREE for Owner 👑</p><button class="buy" onclick="addCoins(5000)">Get FREE 5000 Coins</button></div></div>
@@ -225,7 +228,7 @@ nav button{background:none;border:0;color:#fff;font-size:11px;cursor:pointer}
 <button onclick="stopLive();go('home')">🏠 Home</button>
 <button onclick="stopLive();go('jobs');drawJobs()">💼 Jobs</button>
 <button onclick="stopLive();go('wallet');drawWallet()">👛 Wallet</button>
-<button onclick="stopLive();go('videos')">🎬 Videos</button>
+<button onclick="stopLive();go('videos');drawVideos()">🎬 Videos</button>
 <button onclick="stopLive();go('offers')">🔥 Offers</button>
 <button onclick="stopLive();go('spin')">🎡 Spin</button>
 <button onclick="stopLive();go('visa')">🛂 Visa</button>
@@ -267,6 +270,11 @@ function save(){$('coins').textContent=coins.toLocaleString();localStorage.setIt
 function addCoins(n){coins+=n;save();alert('+'+n+' coins received 🪙')}
 function buyCoins(){addCoins(10000)}
 function go(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));$(id).classList.add('on');window.scrollTo(0,0)}
+function openCountryVideos(code){
+ go('videos');
+ if($('videoCountry'))$('videoCountry').value=code;
+ drawVideos();
+}
 function previewVideo(){
  let f=$('videoFile').files[0];
  if(!f)return;
@@ -277,24 +285,35 @@ function previewVideo(){
 }
 function postVideo(){
  if(!selectedVideoUrl){$('videoMsg').textContent='First choose a video from phone';return}
+ let code=$('videoCountry').value||'pk';
+ let country=byCode(code);
  let caption=$('videoCaption').value.trim()||'My video 🎬';
- myVideos.unshift({url:selectedVideoUrl,caption:caption,name:user?user.name:'Guest',likes:0,comments:[]});
+ myVideos.unshift({url:selectedVideoUrl,caption:caption,name:user?user.name:'Guest',country:code,countryName:country[1],sharedFrom:'',likes:0,comments:[]});
  selectedVideoUrl='';$('videoFile').value='';$('videoCaption').value='';
  $('videoPreview').removeAttribute('src');$('videoPreview').style.display='none';
- $('videoMsg').textContent='✅ Video posted!';
+ $('videoMsg').textContent='✅ Video posted on '+country[1]+' page only!';
  drawVideos();
 }
 function drawVideos(){
- if(!myVideos.length){$('videoFeed').innerHTML='<div class="box">No video yet. Upload your first clip 🎬</div>';return}
- $('videoFeed').innerHTML=myVideos.map((v,i)=>
-  '<div class="vcard"><b>👤 '+esc(v.name)+'</b><p>'+esc(v.caption)+'</p>'
+ let code=($('videoCountry')&&$('videoCountry').value)||'pk';
+ let country=byCode(code);
+ $('videoPageTitle').innerHTML='🎬 '+country[1]+' Videos';
+ $('videoFeedTitle').innerHTML='📺 '+country[1]+' Video Feed';
+ let list=myVideos.map((v,i)=>({v:v,i:i})).filter(x=>x.v.country==code);
+ if(!list.length){$('videoFeed').innerHTML='<div class="box">No video yet on '+country[1]+' page 🎬<br>Upload here, only '+country[1]+' will see it.</div>';return}
+ $('videoFeed').innerHTML=list.map(x=>{
+  let v=x.v,i=x.i;
+  return '<div class="vcard"><img src="https://flagcdn.com/w160/'+v.country+'.png"> <b>'+v.countryName+' Page</b>'
+  +'<p>👤 '+esc(v.name)+'</p><p>'+esc(v.caption)+'</p>'
+  +(v.sharedFrom?'<p class="msg">↗️ Shared from '+esc(v.sharedFrom)+'</p>':'')
   +'<video controls playsinline src="'+v.url+'"></video>'
   +'<button class="vbtn" onclick="likeVideo('+i+')">❤️ Like ('+v.likes+')</button>'
   +'<button class="vbtn" onclick="commentVideo('+i+')">💬 Comment</button>'
   +'<button class="vbtn" onclick="giftVideo('+i+')">🎁 Gift Rose</button>'
+  +'<button class="vbtn" onclick="shareVideo('+i+')">↗️ Share to Country</button>'
   +v.comments.map(c=>'<div class="vcomment">💬 '+esc(c)+'</div>').join('')
-  +'</div>'
- ).join('');
+  +'</div>';
+ }).join('');
 }
 function likeVideo(i){myVideos[i].likes++;drawVideos()}
 function commentVideo(i){
@@ -305,6 +324,17 @@ function giftVideo(i){
  wallet.host+=70;wallet.state+=15;wallet.country+=8;wallet.game+=7;
  localStorage.setItem('wallet',JSON.stringify(wallet));drawWallet();
  alert('🎁 Rose gift sent on video!');
+}
+function shareVideo(i){
+ let code=prompt('Share to which country? Write code:\npk = Pakistan\nae = UAE / Dubai\nin = India\nsa = Saudi Arabia\ngb = United Kingdom\nus = United States\naf = Afghanistan');
+ if(!code)return;
+ code=code.trim().toLowerCase();
+ let target=countries.find(c=>c[0]==code);
+ if(!target){alert('Wrong country code. Write pk, ae, in, sa, gb, us or af');return}
+ if(target[0]==myVideos[i].country){alert('Video is already on '+target[1]+' page');return}
+ let v=myVideos[i];
+ myVideos.unshift({url:v.url,caption:v.caption,name:v.name,country:target[0],countryName:target[1],sharedFrom:v.countryName,likes:0,comments:[]});
+ alert('↗️ Shared to '+target[1]+' page!\nNow choose '+target[1]+' above to see it.');
 }
 function drawWallet(){
  let total=wallet.host+wallet.state+wallet.country+wallet.game;
@@ -536,7 +566,8 @@ function draw(){
         :c[0]=='pk'?'<p class="free">✔ Entry FREE</p>'
         :'<p class="price">Visa: 🪙 '+priceOf(c[0]).toLocaleString()+' coins</p>';
   let statesBtn=STATES[c[0]]?'<button class="statebtn" onclick="enterCountry(\''+c[0]+'\',\''+c[1].replace(/'/g,'')+'\')">🏙️ States ('+STATES[c[0]].length+')</button>':'';
-  let right='<div>'+tag+'<button class="chat" onclick="openChat(\''+c[1].replace(/'/g,'')+'\',\'home\')">💬 Enter Chat</button>'+statesBtn+'</div>'
+  let right='<div>'+tag+'<button class="chat" onclick="openChat(\''+c[1].replace(/'/g,'')+'\',\'home\')">💬 Enter Chat</button>'+statesBtn
+   +'<button class="videobtn" onclick="openCountryVideos(\''+c[0]+'\')">🎬 Videos</button></div>'
    +(c[0]=='pk'?'<button class="green">Not for Sale</button>'
    :'<button class="green" onclick="'+(canEnter?'enterCountry(\''+c[0]+'\',\''+c[1].replace(/'/g,'')+'\')':'buyVisa(\''+c[0]+'\',\''+c[1].replace(/'/g,'')+'\')')+'">'+(canEnter?'Enter FREE':'Buy Visa')+'</button>');
   d.innerHTML='<img src="https://flagcdn.com/w160/'+c[0]+'.png" onerror="this.style.display=\'none\'"><div><h3>'+c[1]+'</h3><p>Language: '+c[2]+'</p>'+right+'</div>';
@@ -549,12 +580,16 @@ function doSpin(){let i=0;let t=setInterval(()=>{let c=countries[Math.floor(Math
  if(++i>14){clearInterval(t);coins+=500;save();$('spinMsg').textContent='+500 coins received 🪙'}},110)}
 function quiz(ok){if(ok){coins+=1000;save();$('quizMsg').textContent='Correct! 🎉 +1000 coins'}else $('quizMsg').textContent='Wrong, try again'}
 function fillSelects(){
- ['worig','wres','wphone'].forEach(id=>$(id).innerHTML='');
+ let oldVideo=$('videoCountry')?$('videoCountry').value:'';
+ ['worig','wres','wphone','videoCountry'].forEach(id=>{if($(id))$(id).innerHTML=''});
  countries.forEach(c=>{
-  ['worig','wres','wphone'].forEach(id=>{let o=document.createElement('option');o.value=c[0];
-  o.textContent=id=='wphone'?c[4]+' '+c[1]:c[1];$(id).appendChild(o)});
+  ['worig','wres','wphone','videoCountry'].forEach(id=>{
+   if(!$(id))return;
+   let o=document.createElement('option');o.value=c[0];
+   o.textContent=id=='wphone'?c[4]+' '+c[1]:c[1];$(id).appendChild(o)});
  });
  $('worig').value='pk';$('wres').value='ae';$('wphone').value='ae';
+ if($('videoCountry'))$('videoCountry').value=oldVideo||'pk';
 }
 function showTab(t){
  $('tabUp').className=t=='up'?'on':'';$('tabIn').className=t=='in'?'on':'';
@@ -600,7 +635,7 @@ function showUser(){
   +'<div class="big">🛂 Passport Stamps ('+stamps.length+')</div>'
   +(stamps.length?stamps.map(s=>'<div class="stamp"><img src="https://flagcdn.com/w160/'+s[0]+'.png"> '+s[1]+' ✔ '+s[2]+'</div>').join(''):'No stamp yet. Enter a country!');
  $('myVisas').innerHTML=visas.length?visas.map(c=>'<img src="https://flagcdn.com/w160/'+c+'.png" width="42"> '+byCode(c)[1]+' 🛂').join('<br>'):'No visa yet';
- draw();drawWallet();
+ draw();drawWallet();drawVideos();
 }
 function saveUser(){
  user={name:$('wname').value.trim()||'Player',orig:$('worig').value,res:$('wres').value,phone:$('wphone').value};
