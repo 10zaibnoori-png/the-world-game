@@ -19,6 +19,9 @@ h1{font-size:28px;margin:8px 0 14px;text-align:center}
 .verified{color:#00e676}.guest{color:#ffab40}
 .buy{width:100%;background:linear-gradient(#ffc400,#ff9d00);border:0;border-radius:12px;padding:16px;font-size:19px;font-weight:bold;color:#fff;margin:14px 0;cursor:pointer}
 .ownerbtn{width:100%;background:linear-gradient(#ffe082,#ffc400);border:3px solid #fff;border-radius:14px;padding:17px;font-size:21px;font-weight:bold;color:#000;margin:14px 0 4px;cursor:pointer;box-shadow:0 0 22px #ffc400}
+.fbbtn{width:100%;background:#1877f2;border:0;border-radius:12px;padding:16px;font-size:18px;font-weight:bold;color:#fff;margin:10px 0 0;cursor:pointer}
+.gmbtn{width:100%;background:#fff;border:0;border-radius:12px;padding:16px;font-size:18px;font-weight:bold;color:#000;margin:10px 0 0;cursor:pointer}
+.orline{margin:16px 0 2px;color:#9fd8ff;font-weight:bold}
 .search{width:100%;padding:15px;border-radius:12px;border:0;font-size:16px;margin-bottom:16px}
 .card{background:linear-gradient(135deg,#0d2b6b,#081a44);border-radius:16px;padding:18px;margin-bottom:16px;display:flex;gap:16px;align-items:center}
 .card img{width:72px;height:50px;object-fit:cover;border-radius:8px}
@@ -70,6 +73,9 @@ nav button{background:none;border:0;color:#fff;font-size:14px;cursor:pointer}
 <h2>🌍 Welcome!</h2><p>The World Game</p>
 <button class="ownerbtn" onclick="ownerLogin()">👑 Owner Login</button>
 <p>Owner has no Sign Up</p>
+<button class="fbbtn" onclick="socialLogin('Facebook')">🔵 Continue with Facebook</button>
+<button class="gmbtn" onclick="socialLogin('Gmail')">🔴 Continue with Gmail</button>
+<div class="orline">— OR —</div>
 <div class="tabs">
 <button id="tabUp" class="on" onclick="showTab('up')">Sign Up</button>
 <button id="tabIn" onclick="showTab('in')">Sign In</button>
@@ -175,7 +181,7 @@ const $=id=>document.getElementById(id);
 const byCode=c=>countries.find(x=>x[0]==c)||countries[0];
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 let user=JSON.parse(localStorage.getItem('user')||'null');
-function isVerified(){return user&&(user.owner||user.phone==user.orig||user.phone==user.res)}
+function isVerified(){return user&&(user.owner||user.provider||user.phone==user.orig||user.phone==user.res)}
 function save(){$('coins').textContent=coins.toLocaleString();localStorage.setItem('coins',coins)}
 function addCoins(n){coins+=n;save();alert('+'+n+' coins received 🪙')}
 function buyCoins(){addCoins(10000)}
@@ -184,7 +190,7 @@ function welcomeGift(code,name){
  if(stamps.find(s=>s[0]==code))return;
  stamps.push([code,name,new Date().toLocaleDateString()]);
  localStorage.setItem('stamps',JSON.stringify(stamps));
- coins+=1000;save();
+ coins+=1000;save();showUser();
  alert('🎁 Welcome to '+name+'!\nWelcome Gift: +1000 coins\n🛂 Passport stamp done!');
 }
 function enterCountry(code,name){
@@ -318,6 +324,12 @@ function ownerLogin(){
  user={name:'👑 Owner',orig:'pk',res:'ae',phone:'ae',owner:true};
  localStorage.setItem('user',JSON.stringify(user));showUser();
 }
+function socialLogin(provider){
+ let old=user||{};
+ user={name:provider+' User',orig:old.orig||'pk',res:old.res||'ae',phone:old.phone||'ae',provider:provider};
+ localStorage.setItem('user',JSON.stringify(user));showUser();
+ alert('✅ Test login with '+provider+' done!');
+}
 function signIn(){
  if(!user||!user.orig){$('inMsg').textContent='No account, Sign Up first';showTab('up');return}
  if($('iname').value.trim().toLowerCase()!=user.name.replace('👑 ','').toLowerCase()){
@@ -331,10 +343,12 @@ function showUser(){
  $('profile').style.display='block';
  $('profile').innerHTML='<button onclick="welcome.style.display=\'flex\';showTab(\'up\')">Change</button>'
   +esc(user.name)+' '+(v?'<span class="verified">✔ Verified</span>':'<span class="guest">Guest</span>')
+  +(user.provider?'<br>'+(user.provider=='Facebook'?'🔵':'🔴')+' Connected with '+user.provider:'')
   +'<br><img src="https://flagcdn.com/w160/'+o[0]+'.png"> '+o[1]
   +' &nbsp; 🏠 <img src="https://flagcdn.com/w160/'+r[0]+'.png"> '+r[1];
  $('passport').innerHTML='<div class="big">🛂 My Passport</div>'
   +'👤 Name: <b>'+esc(user.name)+'</b> '+(v?'<span class="verified">✔ Verified</span>':'<span class="guest">Guest</span>')
+  +(user.provider?'<br>Connected with: <b>'+user.provider+'</b>':'')
   +'<br>Original: <img src="https://flagcdn.com/w160/'+o[0]+'.png"> <b>'+o[1]+'</b> - Entry FREE'
   +'<br>Residency: <img src="https://flagcdn.com/w160/'+r[0]+'.png"> <b>'+r[1]+'</b> - Entry FREE'
   +'<br>📱 Phone Code: <b>'+byCode(user.phone)[4]+' '+byCode(user.phone)[1]+'</b>'
