@@ -30,8 +30,10 @@ h1{font-size:28px;margin:8px 0 14px;text-align:center}
 .price{color:#ffc400!important;font-weight:bold}
 .free{color:#00e676!important;font-weight:bold}
 .pending{color:#ffab40!important;font-weight:bold}
+.users{color:#9fd8ff!important;font-weight:bold}
 .green{background:#00c853;color:#fff;border:0;padding:11px 18px;border-radius:10px;font-weight:bold;cursor:pointer;margin-left:auto;white-space:nowrap}
 .chat{background:#00b8c9;color:#fff;border:0;padding:9px 16px;border-radius:20px;font-weight:bold;cursor:pointer;margin:8px 6px 0 0}
+.citybtn{background:#10265c;color:#fff;border:2px solid #00b8c9;padding:8px 13px;border-radius:20px;font-weight:bold;cursor:pointer;margin:6px 4px 0 0}
 .statebtn{background:#ffc400;color:#000;border:0;padding:9px 16px;border-radius:20px;font-weight:bold;cursor:pointer;margin:8px 6px 0 0}
 .videobtn{background:#e91e63;color:#fff;border:0;padding:9px 16px;border-radius:20px;font-weight:bold;cursor:pointer;margin:8px 6px 0 0}
 .hostbtn{background:#e91e63;color:#fff;border:0;padding:9px 16px;border-radius:20px;font-weight:bold;cursor:pointer;margin:8px 6px 0 0}
@@ -100,8 +102,10 @@ nav button{background:none;border:0;color:#fff;font-size:10px;cursor:pointer}
 <div class="tabs"><button id="tabUp" class="on" onclick="showTab('up')">Sign Up</button><button id="tabIn" onclick="showTab('in')">Sign In</button></div>
 <div id="formUp">
 <label>👤 Your Name</label><input id="wname" placeholder="Write your name">
-<label>🌍 Original Country</label><select id="worig" onchange="wflag1.src='https://flagcdn.com/w160/'+this.value+'.png'"></select><img id="wflag1" src="https://flagcdn.com/w160/pk.png">
-<label>🏠 Residency Country</label><select id="wres" onchange="wflag2.src='https://flagcdn.com/w160/'+this.value+'.png'"></select><img id="wflag2" src="https://flagcdn.com/w160/ae.png">
+<label>🌍 Original Country</label><select id="worig" onchange="wflag1.src='https://flagcdn.com/w160/'+this.value+'.png';fillCities('orig')"></select><img id="wflag1" src="https://flagcdn.com/w160/pk.png">
+<label>🏙️ Original City</label><select id="worigcity"></select>
+<label>🏠 Residency Country</label><select id="wres" onchange="wflag2.src='https://flagcdn.com/w160/'+this.value+'.png';fillCities('res')"></select><img id="wflag2" src="https://flagcdn.com/w160/ae.png">
+<label>🏙️ Residency City</label><select id="wrescity"></select>
 <label>📱 Phone Code</label><select id="wphone"></select>
 <button class="buy" onclick="saveUser()">✅ Sign Up - Start Game</button>
 </div>
@@ -122,6 +126,7 @@ nav button{background:none;border:0;color:#fff;font-size:10px;cursor:pointer}
 
 <div id="home" class="page on"><input class="search" id="search" placeholder="🔍 Search country" oninput="draw()"><div class="msg" id="count">Loading countries...</div><div id="list"></div></div>
 <div id="states" class="page"><button class="back" onclick="go('home')">⬅ Back to Countries</button><div class="big" id="statesTitle"></div><div class="msg" id="statesCount"></div><div id="statesList"></div></div>
+<div id="cityusers" class="page"><button class="back" onclick="go('states')">⬅ Back to States</button><div class="big" id="cityTitle"></div><div class="msg" id="cityCount"></div><div id="cityUsersList"></div></div>
 
 <div id="chatroom" class="page">
 <button class="back" onclick="stopLive();go(chatBack)">⬅ Back</button><div class="big" id="chatTitle">💬 Chat Room</div><div id="liveArea"></div>
@@ -178,10 +183,7 @@ nav button{background:none;border:0;color:#fff;font-size:10px;cursor:pointer}
 <button class="buy" onclick="saveProfile()">✅ Save Profile</button>
 <div class="msg" id="profileMsg"></div>
 </div>
-<div class="box about">
-<div class="big">ℹ️ About Me</div>
-<div id="profileAbout">No information yet</div>
-</div>
+<div class="box about"><div class="big">ℹ️ About Me</div><div id="profileAbout">No information yet</div></div>
 <div class="big">🎬 My Videos</div>
 <div id="myProfileVideos"><div class="box">No video yet</div></div>
 <div class="box">
@@ -222,6 +224,15 @@ us:[["California",["Los Angeles","San Francisco","San Diego"]],["Texas",["Housto
 af:[["Kabul",["Kabul"]],["Herat",["Herat"]],["Kandahar",["Kandahar"]],["Balkh",["Mazar-i-Sharif"]],["Nangarhar",["Jalalabad"]]],
 in:[["Andhra Pradesh",["Amaravati","Visakhapatnam","Vijayawada"]],["Arunachal Pradesh",["Itanagar"]],["Assam",["Dispur","Guwahati"]],["Bihar",["Patna","Gaya"]],["Chhattisgarh",["Raipur"]],["Goa",["Panaji","Margao"]],["Gujarat",["Gandhinagar","Ahmedabad","Surat"]],["Haryana",["Chandigarh","Gurugram","Faridabad"]],["Himachal Pradesh",["Shimla","Dharamshala"]],["Jharkhand",["Ranchi","Jamshedpur"]],["Karnataka",["Bengaluru","Mysuru"]],["Kerala",["Thiruvananthapuram","Kochi"]],["Madhya Pradesh",["Bhopal","Indore"]],["Maharashtra",["Mumbai","Pune","Nagpur"]],["Manipur",["Imphal"]],["Meghalaya",["Shillong"]],["Mizoram",["Aizawl"]],["Nagaland",["Kohima","Dimapur"]],["Odisha",["Bhubaneswar","Cuttack"]],["Punjab",["Chandigarh","Ludhiana","Amritsar","Jalandhar"]],["Rajasthan",["Jaipur","Jodhpur","Udaipur"]],["Sikkim",["Gangtok"]],["Tamil Nadu",["Chennai","Coimbatore","Madurai"]],["Telangana",["Hyderabad","Warangal"]],["Tripura",["Agartala"]],["Uttar Pradesh",["Lucknow","Kanpur","Agra","Varanasi"]],["Uttarakhand",["Dehradun","Haridwar"]],["West Bengal",["Kolkata","Darjeeling"]],["Andaman and Nicobar",["Port Blair"]],["Chandigarh",["Chandigarh"]],["Dadra and Nagar Haveli and Daman and Diu",["Daman","Silvassa"]],["Delhi",["New Delhi"]],["Jammu and Kashmir",["Srinagar","Jammu"]],["Ladakh",["Leh","Kargil"]],["Lakshadweep",["Kavaratti"]],["Puducherry",["Puducherry"]]]
 };
+const SEED_USERS=[
+['Ahmed','pk','Lahore'],['Sara','pk','Lahore'],['Ali','pk','Faisalabad'],['Fatima','pk','Karachi'],['Usman','pk','Islamabad'],['Ayesha','pk','Rawalpindi'],
+['Omar','ae','Dubai'],['Layla','ae','Dubai'],['Khalid','ae','Sharjah'],['Mariam','ae','Abu Dhabi'],
+['Rahul','in','Mumbai'],['Priya','in','Delhi'],['Arjun','in','Bengaluru'],
+['Yusuf','sa','Riyadh'],['Noor','sa','Jeddah'],
+['James','gb','London'],['Emma','gb','Manchester'],
+['John','us','New York City'],['Emily','us','Los Angeles'],
+['Ahmad','af','Kabul'],['Zahra','af','Herat']
+];
 const high=['us','gb','au','ca','de','fr','ch','nl','se','no','dk','nz','jp','sg'];
 const medium=['ae','sa','qa','kw','it','es','pt','ie','fi','be','at','kr','cn','tr','my','th'];
 function priceOf(c){return c=='pk'?0:high.includes(c)?50000:medium.includes(c)?15000:5000}
@@ -231,6 +242,42 @@ const byCode=c=>countries.find(x=>x[0]==c)||countries[0];
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 let user=JSON.parse(localStorage.getItem('user')||'null');
 function isVerified(){return user&&(user.owner||user.provider||user.phone==user.orig||user.phone==user.res)}
+function hashNum(text,min,max){let h=0;for(let i=0;i<text.length;i++)h=(h*31+text.charCodeAt(i))%100000;return min+(h%(max-min))}
+function countryTotalUsers(code){
+ let total=hashNum('country:'+code,5000,95000);
+ if(user&&(user.orig==code||user.res==code))total+=1;
+ return total;
+}
+function cityTotalUsers(code,city){
+ let total=hashNum('city:'+code+':'+city,200,9000);
+ if(user&&((user.orig==code&&user.origCity==city)||(user.res==code&&user.resCity==city)))total+=1;
+ return total;
+}
+function citiesOf(code){
+ if(!STATES[code])return ['Capital City','Other City'];
+ let list=[];STATES[code].forEach(s=>s[1].forEach(c=>{if(!list.includes(c))list.push(c)}));return list;
+}
+function fillCities(which){
+ let code=$(which=='orig'?'worig':'wres').value;
+ let select=$(which=='orig'?'worigcity':'wrescity');
+ let old=select.value;
+ select.innerHTML='';
+ citiesOf(code).forEach(city=>{let o=document.createElement('option');o.value=city;o.textContent=city;select.appendChild(o)});
+ if(old&&citiesOf(code).includes(old))select.value=old;
+}
+function openCityUsers(code,country,state,city){
+ go('cityusers');
+ $('cityTitle').innerHTML='🏙️ '+esc(city)+' Users';
+ $('cityCount').innerHTML='👥 Total Users in '+esc(city)+': <b>'+cityTotalUsers(code,city).toLocaleString()+'</b><br>'+esc(state)+', '+esc(country)+' • 👥 Country Total: <b>'+countryTotalUsers(code).toLocaleString()+'</b>';
+ let list=[];
+ if(user&&((user.orig==code&&user.origCity==city)||(user.res==code&&user.resCity==city)))
+  list.push('<div class="vcard"><b>👤 '+esc(user.name)+' (You)</b><p>🏙️ '+esc(city)+', '+esc(country)+'</p><p class="free">✔ Your City</p></div>');
+ SEED_USERS.filter(u=>u[1]==code&&u[2]==city).forEach(u=>{
+  list.push('<div class="vcard"><b>👤 '+esc(u[0])+'</b><p>🏙️ '+esc(city)+', '+esc(country)+'</p><button class="vbtn" onclick="alert(\'Follow request sent to '+esc(u[0])+' (test)\')">➕ Follow</button></div>');
+ });
+ if(!list.length)list.push('<div class="box">No sample user shown here yet. Sign Up with this city and you will show here first.</div>');
+ $('cityUsersList').innerHTML=list.join('');
+}
 function save(){$('coins').textContent=coins.toLocaleString();localStorage.setItem('coins',coins)}
 function addCoins(n){coins+=n;save();alert('+'+n+' coins received 🪙')}
 function buyCoins(){addCoins(10000)}
@@ -261,7 +308,7 @@ function drawProfile(){
  $('profileUsername').textContent='@'+(profileData.username||name.replace('👑 ','').replace(/\s+/g,'').toLowerCase()||'username');
  $('profileBio').textContent=profileData.bio||'Write something about yourself';
  $('profilePhoto').src=profileData.photo||'https://flagcdn.com/w320/'+(user?user.orig:'pk')+'.png';
- $('profileCountries').innerHTML=user?('Original: <b>'+byCode(user.orig)[1]+'</b> &nbsp; 🏠 Residency: <b>'+byCode(user.res)[1]+'</b>'):'Please Sign Up first';
+ $('profileCountries').innerHTML=user?('Original: <b>'+esc(user.origCity||'')+', '+byCode(user.orig)[1]+'</b><br>🏠 Residency: <b>'+esc(user.resCity||'')+', '+byCode(user.res)[1]+'</b>'):'Please Sign Up first';
  if(document.activeElement!=$('editName'))$('editName').value=user?user.name.replace('👑 ',''):'';
  if(document.activeElement!=$('editUsername'))$('editUsername').value=profileData.username||'';
  if(document.activeElement!=$('editBio'))$('editBio').value=profileData.bio||'';
@@ -274,7 +321,9 @@ function drawProfile(){
  let myStates=Object.keys(stateOwners).filter(k=>stateOwners[k]==name).map(k=>k.split(':')[1]);
  let walletTotal=wallet.host+wallet.state+wallet.country+wallet.game;
  $('profileAbout').innerHTML=
-  '🪙 Coins: <b>'+coins.toLocaleString()+'</b><br>'
+  '🏙️ Original City: <b>'+(user?esc(user.origCity||'-')+', '+byCode(user.orig)[1]:'-')+'</b><br>'
+  +'🏙️ Residency City: <b>'+(user?esc(user.resCity||'-')+', '+byCode(user.res)[1]:'-')+'</b><br>'
+  +'🪙 Coins: <b>'+coins.toLocaleString()+'</b><br>'
   +'👛 Wallet Gift Coins: <b>'+walletTotal.toLocaleString()+'</b><br>'
   +'🎤 Host: <b>'+(hostJobs.length?hostJobs.map(a=>a[1]+' ('+a[2]+')').join(', '):'No host job yet')+'</b><br>'
   +'👑 State Owner: <b>'+(myStates.length?myStates.join(', '):'No state yet')+'</b><br>'
@@ -391,12 +440,14 @@ function buyVisa(code,name){
 }
 function openStates(code,name){
  let list=STATES[code];if(!list){openChat(name,'home');return}
- go('states');$('statesTitle').textContent=name+' - States';$('statesCount').textContent='Total '+list.length+' states';$('statesList').innerHTML='';
+ go('states');$('statesTitle').textContent=name+' - States';$('statesCount').innerHTML='Total '+list.length+' states • 👥 Total Users: <b>'+countryTotalUsers(code).toLocaleString()+'</b>';$('statesList').innerHTML='';
  list.forEach((s,i)=>{
   let key=code+':'+s[0],owner=stateOwners[key],p=statePrice(code,i),app=applications.find(a=>a[0]==key);
   let hostPart=app?(app[3]=='Accepted'?'<p class="free">🎤 You are Host here ✔</p>':'<p class="pending">🎤 Host application Pending</p>'):'<button class="hostbtn" onclick="applyJob(\''+code+'\',\''+s[0].replace(/'/g,'')+'\',\''+name.replace(/'/g,'')+'\')">🎤 Apply Host Job</button>';
+  let cityButtons=s[1].map(city=>'<button class="citybtn" onclick="openCityUsers(\''+code+'\',\''+name.replace(/'/g,'')+'\',\''+s[0].replace(/'/g,'')+'\',\''+city.replace(/'/g,'')+'\')">🏙️ '+city+' 👥 '+cityTotalUsers(code,city).toLocaleString()+'</button>').join('');
   let d=document.createElement('div');d.className='card';
-  d.innerHTML='<div><h3>'+s[0]+'</h3><p>Cities: '+s[1].join(', ')+'</p>'+(owner?'<p class="free">👑 Owner: '+esc(owner)+'</p>':'<p class="price">Price: 🪙 '+p.toLocaleString()+' coins</p>')
+  d.innerHTML='<div><h3>'+s[0]+'</h3><p>Cities - tap a city to see its users:</p>'+cityButtons
+  +(owner?'<p class="free">👑 Owner: '+esc(owner)+'</p>':'<p class="price">Price: 🪙 '+p.toLocaleString()+' coins</p>')
   +'<button class="chat" onclick="openChat(\''+name.replace(/'/g,'')+' - '+s[0].replace(/'/g,'')+'\',\'states\')">💬 Enter Chat</button>'+hostPart+'</div>'
   +(owner?'':'<button class="green" onclick="buyState(\''+code+'\',\''+name.replace(/'/g,'')+'\',\''+s[0].replace(/'/g,'')+'\','+p+')">Buy State</button>');
   $('statesList').appendChild(d);
@@ -439,7 +490,7 @@ function draw(){
   let statesBtn=STATES[c[0]]?'<button class="statebtn" onclick="enterCountry(\''+c[0]+'\',\''+c[1].replace(/'/g,'')+'\')">🏙️ States ('+STATES[c[0]].length+')</button>':'';
   let right='<div>'+tag+'<button class="chat" onclick="openChat(\''+c[1].replace(/'/g,'')+'\',\'home\')">💬 Enter Chat</button>'+statesBtn+'<button class="videobtn" onclick="openCountryVideos(\''+c[0]+'\')">🎬 Videos</button></div>'
   +(c[0]=='pk'?'<button class="green">Not for Sale</button>':'<button class="green" onclick="'+(canEnter?'enterCountry(\''+c[0]+'\',\''+c[1].replace(/'/g,'')+'\')':'buyVisa(\''+c[0]+'\',\''+c[1].replace(/'/g,'')+'\')')+'">'+(canEnter?'Enter FREE':'Buy Visa')+'</button>');
-  d.innerHTML='<img src="https://flagcdn.com/w160/'+c[0]+'.png" onerror="this.style.display=\'none\'"><div><h3>'+c[1]+'</h3><p>Language: '+c[2]+'</p>'+right+'</div>';$('list').appendChild(d);
+  d.innerHTML='<img src="https://flagcdn.com/w160/'+c[0]+'.png" onerror="this.style.display=\'none\'"><div><h3>'+c[1]+'</h3><p>Language: '+c[2]+'</p><p class="users">👥 Total Users: '+countryTotalUsers(c[0]).toLocaleString()+'</p>'+right+'</div>';$('list').appendChild(d);
  });
  if(shown.length>60)$('list').innerHTML+='<div class="msg">Search a country name above to see more 🔍</div>';
 }
@@ -450,10 +501,11 @@ function fillSelects(){
  ['worig','wres','wphone','videoCountry'].forEach(id=>{if($(id))$(id).innerHTML=''});
  countries.forEach(c=>{['worig','wres','wphone','videoCountry'].forEach(id=>{if(!$(id))return;let o=document.createElement('option');o.value=c[0];o.textContent=id=='wphone'?c[4]+' '+c[1]:c[1];$(id).appendChild(o)})});
  $('worig').value='pk';$('wres').value='ae';$('wphone').value='ae';if($('videoCountry'))$('videoCountry').value=oldVideo||'pk';
+ fillCities('orig');fillCities('res');
 }
 function showTab(t){$('tabUp').className=t=='up'?'on':'';$('tabIn').className=t=='in'?'on':'';$('formUp').style.display=t=='up'?'block':'none';$('formIn').style.display=t=='in'?'block':'none';if(t=='in'&&user&&user.name)$('iname').value=user.name.replace('👑 ','')}
-function ownerLogin(){user={name:'👑 Owner',orig:'pk',res:'ae',phone:'ae',owner:true};localStorage.setItem('user',JSON.stringify(user));showUser()}
-function socialLogin(provider){let old=user||{};user={name:provider+' User',orig:old.orig||'pk',res:old.res||'ae',phone:old.phone||'ae',provider:provider};localStorage.setItem('user',JSON.stringify(user));showUser();alert('✅ Test login with '+provider+' done!')}
+function ownerLogin(){user={name:'👑 Owner',orig:'pk',origCity:'Lahore',res:'ae',resCity:'Dubai',phone:'ae',owner:true};localStorage.setItem('user',JSON.stringify(user));showUser()}
+function socialLogin(provider){let old=user||{};user={name:provider+' User',orig:old.orig||'pk',origCity:old.origCity||'Lahore',res:old.res||'ae',resCity:old.resCity||'Dubai',phone:old.phone||'ae',provider:provider};localStorage.setItem('user',JSON.stringify(user));showUser();alert('✅ Test login with '+provider+' done!')}
 function signIn(){
  if(!user||!user.orig){$('inMsg').textContent='No account, Sign Up first';showTab('up');return}
  if($('iname').value.trim().toLowerCase()!=user.name.replace('👑 ','').toLowerCase()){$('inMsg').textContent='Wrong name, write the Sign Up name';return}
@@ -461,20 +513,26 @@ function signIn(){
 }
 function showUser(){
  if(!user||!user.orig){$('welcome').style.display='flex';return}
+ if(!user.origCity)user.origCity=citiesOf(user.orig)[0];
+ if(!user.resCity)user.resCity=citiesOf(user.res)[0];
  $('welcome').style.display='none';let o=byCode(user.orig),r=byCode(user.res),v=isVerified(),hostJobs=applications.filter(a=>a[3]=='Accepted');
  $('profile').style.display='block';
  $('profile').innerHTML='<button onclick="go(\'userprofile\');drawProfile()">Profile</button>'+esc(user.name)+' '+(v?'<span class="verified">✔ Verified</span>':'<span class="guest">Guest</span>')
  +(user.provider?'<br>'+(user.provider=='Facebook'?'🔵':'🔴')+' Connected with '+user.provider:'')+(hostJobs.length?'<br>🎤 Host: '+hostJobs.map(a=>a[1]).join(', '):'')
- +'<br><img src="https://flagcdn.com/w160/'+o[0]+'.png"> '+o[1]+' &nbsp; 🏠 <img src="https://flagcdn.com/w160/'+r[0]+'.png"> '+r[1];
+ +'<br><img src="https://flagcdn.com/w160/'+o[0]+'.png"> '+esc(user.origCity)+', '+o[1]+' &nbsp; 🏠 <img src="https://flagcdn.com/w160/'+r[0]+'.png"> '+esc(user.resCity)+', '+r[1];
  $('passport').innerHTML='<div class="big">🛂 My Passport</div>👤 Name: <b>'+esc(user.name)+'</b> '+(v?'<span class="verified">✔ Verified</span>':'<span class="guest">Guest</span>')
  +(user.provider?'<br>Connected with: <b>'+user.provider+'</b>':'')+(hostJobs.length?'<br>🎤 Host: <b>'+hostJobs.map(a=>a[1]+' ('+a[2]+')').join(', ')+'</b>':'')
- +'<br>Original: <img src="https://flagcdn.com/w160/'+o[0]+'.png"> <b>'+o[1]+'</b> - Entry FREE<br>Residency: <img src="https://flagcdn.com/w160/'+r[0]+'.png"> <b>'+r[1]+'</b> - Entry FREE'
+ +'<br>Original: <img src="https://flagcdn.com/w160/'+o[0]+'.png"> <b>'+esc(user.origCity)+', '+o[1]+'</b> - Entry FREE<br>Residency: <img src="https://flagcdn.com/w160/'+r[0]+'.png"> <b>'+esc(user.resCity)+', '+r[1]+'</b> - Entry FREE'
  +'<br>📱 Phone Code: <b>'+byCode(user.phone)[4]+' '+byCode(user.phone)[1]+'</b><div class="big">🛂 Passport Stamps ('+stamps.length+')</div>'
  +(stamps.length?stamps.map(s=>'<div class="stamp"><img src="https://flagcdn.com/w160/'+s[0]+'.png"> '+s[1]+' ✔ '+s[2]+'</div>').join(''):'No stamp yet. Enter a country!');
  $('myVisas').innerHTML=visas.length?visas.map(c=>'<img src="https://flagcdn.com/w160/'+c+'.png" width="42"> '+byCode(c)[1]+' 🛂').join('<br>'):'No visa yet';
  draw();drawWallet();drawVideos();drawProfile();
 }
-function saveUser(){user={name:$('wname').value.trim()||'Player',orig:$('worig').value,res:$('wres').value,phone:$('wphone').value};localStorage.setItem('user',JSON.stringify(user));showUser()}
+function saveUser(){
+ user={name:$('wname').value.trim()||'Player',orig:$('worig').value,origCity:$('worigcity').value,res:$('wres').value,resCity:$('wrescity').value,phone:$('wphone').value};
+ localStorage.setItem('user',JSON.stringify(user));showUser();
+ alert('✅ Sign Up done!\n🏙️ '+user.origCity+', '+byCode(user.orig)[1]+'\n🏠 '+user.resCity+', '+byCode(user.res)[1]);
+}
 fetch('https://flagcdn.com/en/codes.json').then(r=>r.json()).then(data=>{
  countries=Object.keys(data).filter(code=>code.length==2).map(code=>[code,data[code],INFO[code]?INFO[code][0]:'English',0,INFO[code]?INFO[code][1]:'+']).sort((a,b)=>a[1].localeCompare(b[1]));
  let pk=countries.findIndex(c=>c[0]=='pk');countries.unshift(countries.splice(pk,1)[0]);fillSelects();draw();showUser();
