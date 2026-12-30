@@ -47,6 +47,7 @@ h1{font-size:28px;margin:8px 0 14px;text-align:center}
 .vcard img{width:42px;height:30px;object-fit:cover;border-radius:5px;vertical-align:-8px}
 .vbtn{background:#10265c;color:#fff;border:2px solid #ffc400;border-radius:20px;padding:10px 14px;font-weight:bold;cursor:pointer;margin:6px 4px 0 0}
 .sharebtn{background:#00c853;color:#fff;border:0;border-radius:20px;padding:11px 15px;font-size:16px;font-weight:bold;cursor:pointer;margin:6px 4px 0 0}
+.allbtn{background:#ffc400;color:#000;border:0;border-radius:20px;padding:12px 16px;font-size:16px;font-weight:bold;cursor:pointer;margin:10px 4px 0 0}
 .vcomment{background:#081a44;border-radius:12px;padding:9px 12px;margin:7px 0}
 nav{position:fixed;left:0;right:0;bottom:0;background:#071233;display:flex;justify-content:space-around;padding:13px 2px;border-top:1px solid #1c3a7a;z-index:9}
 nav button{background:none;border:0;color:#fff;font-size:11px;cursor:pointer}
@@ -212,20 +213,33 @@ function drawVideos(){
   +(v.sharedFrom?'<p class="msg">↗️ Shared from '+esc(v.sharedFrom)+'</p>':'')
   +'<video controls playsinline src="'+v.url+'"></video>'
   +'<button class="vbtn" onclick="likeVideo('+i+')">❤️ Like ('+v.likes+')</button>'
-  +'<button class="vbtn" onclick="commentVideo('+i+')">💬 Comment</button>'
+  +'<button class="vbtn" onclick="commentVideo('+i+')">💬 Comment ('+v.comments.length+')</button>'
   +'<button class="vbtn" onclick="giftVideo('+i+')">🎁 Gift Rose</button>'
+  +(v.comments.length?'<p class="msg">💬 Comments:</p>'+v.comments.map(c=>'<div class="vcomment">💬 '+esc(c)+'</div>').join(''):'<p class="msg">No comment yet</p>')
   +'<p class="msg">↗️ Share kis country me karna hai? Naam dabao:</p>'
   +shareCountries.filter(s=>s[0]!=v.country).map(s=>'<button class="sharebtn" onclick="shareTo('+i+',\''+s[0]+'\')">'+s[1]+'</button>').join('')
-  +v.comments.map(c=>'<div class="vcomment">💬 '+esc(c)+'</div>').join('')+'</div>';
+  +'<br><button class="allbtn" onclick="toggleShare('+i+')">🌍 Baqi Saari Countries</button>'
+  +'<div id="shareBox'+i+'" style="display:none"><input class="search" style="margin:10px 0" placeholder="🔍 Country ka naam likho, e.g. Canada" oninput="drawShareList('+i+',this.value)"><div id="shareList'+i+'"></div></div>'
+  +'</div>';
  }).join('');
+}
+function toggleShare(i){
+ let box=$('shareBox'+i);
+ if(box.style.display=='none'){box.style.display='block';drawShareList(i,'')}
+ else box.style.display='none';
+}
+function drawShareList(i,q){
+ q=(q||'').toLowerCase();
+ let list=countries.filter(c=>c[0]!=myVideos[i].country&&c[1].toLowerCase().includes(q)).slice(0,40);
+ $('shareList'+i).innerHTML=list.length?list.map(c=>'<button class="sharebtn" onclick="shareTo('+i+',\''+c[0]+'\')">'+esc(c[1])+'</button>').join(''):'<p class="msg">Country nahi mili, naam theek likho</p>';
 }
 function likeVideo(i){myVideos[i].likes++;drawVideos()}
 function commentVideo(i){let c=prompt('Write comment');if(c){myVideos[i].comments.push((user?user.name:'Guest')+': '+c);drawVideos()}}
 function giftVideo(i){wallet.host+=70;wallet.state+=15;wallet.country+=8;wallet.game+=7;localStorage.setItem('wallet',JSON.stringify(wallet));drawWallet();alert('🎁 Rose gift sent on video!')}
 function shareTo(i,code){
  let target=byCode(code),v=myVideos[i];
- myVideos.unshift({url:v.url,caption:v.caption,name:v.name,country:target[0],countryName:target[1],sharedFrom:v.countryName,likes:0,comments:[]});
- alert('✅ Share ho gaya!\nVideo ab '+target[1]+' page par bhi hai.\nUpar country badal kar '+target[1]+' karo, video dikhegi.');
+ myVideos.unshift({url:v.url,caption:v.caption,name:v.name,country:target[0],countryName:target[1],sharedFrom:v.countryName,likes:v.likes,comments:v.comments.slice()});
+ alert('✅ Share ho gaya!\nVideo, Like aur Comment ab '+target[1]+' page par bhi hain.\nUpar country badal kar '+target[1]+' karo, video dikhegi.');
 }
 function drawWallet(){
  let total=wallet.host+wallet.state+wallet.country+wallet.game;
