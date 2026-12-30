@@ -103,10 +103,8 @@ nav button{background:none;border:0;color:#fff;font-size:10px;cursor:pointer}
 <button class="gmbtn" onclick="socialLogin('Gmail')">🔴 Continue with Gmail</button>
 <div class="orline">— OR —</div>
 <div class="tabs"><button id="tabUp" class="on" onclick="showTab('up')">Sign Up</button><button id="tabIn" onclick="showTab('in')">Sign In</button></div>
-
 <div id="formUp">
 <div class="stepdots" id="stepDots">● ○ ○</div>
-
 <div id="signupStep1">
 <div class="big">Step 1 of 3<br>Your Details</div>
 <label>👤 Your Name</label><input id="wname" placeholder="Write your name">
@@ -115,7 +113,6 @@ nav button{background:none;border:0;color:#fff;font-size:10px;cursor:pointer}
 <div class="msg" id="stepMsg"></div>
 <button class="buy" onclick="nextStep(2)">Next ➜ Select Country and City</button>
 </div>
-
 <div id="signupStep2" style="display:none">
 <div class="big">Step 2 of 3<br>Select Country, Then City</div>
 <label>🌍 Original Country</label><select id="worig" onchange="wflag1.src='https://flagcdn.com/w160/'+this.value+'.png';fillCities('orig')"></select><img id="wflag1" src="https://flagcdn.com/w160/pk.png">
@@ -125,7 +122,6 @@ nav button{background:none;border:0;color:#fff;font-size:10px;cursor:pointer}
 <button class="buy" onclick="nextStep(3)">Next ➜ Check Your Details</button>
 <button class="backbtn" onclick="nextStep(1)">⬅ Back to Details</button>
 </div>
-
 <div id="signupStep3" style="display:none">
 <div class="big">Step 3 of 3<br>Check and Complete</div>
 <div class="review" id="signupReview"></div>
@@ -133,7 +129,6 @@ nav button{background:none;border:0;color:#fff;font-size:10px;cursor:pointer}
 <button class="backbtn" onclick="nextStep(2)">⬅ Back to Country and City</button>
 </div>
 </div>
-
 <div id="formIn" style="display:none">
 <label>👤 Your Name</label><input id="iname" placeholder="Write your name"><div class="msg" id="inMsg"></div>
 <button class="buy" onclick="signIn()">✅ Sign In - Start Game</button><p>No account? Press <b>Sign Up</b> above</p>
@@ -150,7 +145,7 @@ nav button{background:none;border:0;color:#fff;font-size:10px;cursor:pointer}
 <button class="buy" onclick="buyCoins()">🪙 Buy Coins</button>
 
 <div id="home" class="page on"><input class="search" id="search" placeholder="🔍 Search country" oninput="draw()"><div class="msg" id="count">Loading countries...</div><div id="list"></div></div>
-<div id="states" class="page"><button class="back" onclick="go('home')">⬅ Back to Countries</button><div class="big" id="statesTitle"></div><div class="msg" id="statesCount"></div><div id="statesList"></div></div>
+<div id="states" class="page"><button class="back" onclick="go('home')">⬅ Back to Countries</button><div class="big" id="statesTitle"></div><div class="msg" id="statesCount"></div><input class="search" id="citySearch" placeholder="🔍 Search city, e.g. Sialkot" oninput="drawStates()"><div id="statesList"></div></div>
 <div id="cityusers" class="page"><button class="back" onclick="go('states')">⬅ Back to States</button><div class="big" id="cityTitle"></div><div class="msg" id="cityCount"></div><div id="cityUsersList"></div></div>
 
 <div id="chatroom" class="page">
@@ -237,22 +232,121 @@ let applications=JSON.parse(localStorage.getItem('applications')||'[]');
 let wallet=JSON.parse(localStorage.getItem('wallet')||'{"host":0,"state":0,"country":0,"game":0}');
 let withdraws=JSON.parse(localStorage.getItem('withdraws')||'[]');
 let profileData=JSON.parse(localStorage.getItem('profileData')||'{"username":"","bio":"","photo":"","followers":0,"following":0}');
-let myVideos=[],selectedVideoUrl='',chatRoom='',chatBack='home',recorder=null,voiceChunks=[],liveTimer=null,viewers=0;
+let myVideos=[],selectedVideoUrl='',chatRoom='',chatBack='home',recorder=null,voiceChunks=[],liveTimer=null,viewers=0,currentStateCode='',currentStateCountry='';
 const INFO={pk:['Urdu','+92'],af:['Pashto','+93'],ae:['Arabic','+971'],sa:['Arabic','+966'],in:['Hindi','+91'],gb:['English','+44'],us:['English','+1'],au:['English','+61'],ca:['English','+1'],bd:['Bengali','+880'],cn:['Chinese','+86'],jp:['Japanese','+81'],de:['German','+49'],fr:['French','+33'],qa:['Arabic','+974'],kw:['Arabic','+965'],om:['Arabic','+968'],tr:['Turkish','+90'],ir:['Persian','+98'],iq:['Arabic','+964'],eg:['Arabic','+20'],np:['Nepali','+977'],lk:['Sinhala','+94'],my:['Malay','+60'],id:['Indonesian','+62'],th:['Thai','+66'],kr:['Korean','+82'],ru:['Russian','+7'],it:['Italian','+39'],es:['Spanish','+34'],pt:['Portuguese','+351'],nl:['Dutch','+31'],ch:['German','+41'],se:['Swedish','+46'],no:['Norwegian','+47'],dk:['Danish','+45'],nz:['English','+64'],sg:['English','+65']};
 let countries=[['pk','Pakistan','Urdu',0,'+92'],['af','Afghanistan','Pashto',0,'+93'],['ae','United Arab Emirates','Arabic',0,'+971'],['sa','Saudi Arabia','Arabic',0,'+966'],['in','India','Hindi',0,'+91'],['gb','United Kingdom','English',0,'+44'],['us','United States','English',0,'+1'],['au','Australia','English',0,'+61']];
 const STATES={
-pk:[["Punjab",["Lahore","Faisalabad","Rawalpindi","Multan","Gujranwala"]],["Sindh",["Karachi","Hyderabad","Sukkur","Larkana"]],["Khyber Pakhtunkhwa",["Peshawar","Mardan","Abbottabad","Swat"]],["Balochistan",["Quetta","Gwadar","Turbat"]],["Gilgit-Baltistan",["Gilgit","Skardu","Hunza"]],["Azad Kashmir",["Muzaffarabad","Mirpur"]],["Islamabad",["Islamabad"]]],
-ae:[["Dubai",["Dubai"]],["Abu Dhabi",["Abu Dhabi","Al Ain"]],["Sharjah",["Sharjah","Khor Fakkan"]],["Ajman",["Ajman"]],["Ras Al Khaimah",["Ras Al Khaimah"]],["Fujairah",["Fujairah"]],["Umm Al Quwain",["Umm Al Quwain"]]],
-sa:[["Riyadh",["Riyadh"]],["Makkah",["Makkah","Jeddah","Taif"]],["Madinah",["Madinah"]],["Eastern Province",["Dammam","Khobar","Dhahran"]],["Asir",["Abha","Khamis Mushait"]]],
-gb:[["England",["London","Manchester","Birmingham","Liverpool"]],["Scotland",["Edinburgh","Glasgow","Aberdeen"]],["Wales",["Cardiff","Swansea"]],["Northern Ireland",["Belfast","Derry"]]],
-us:[["California",["Los Angeles","San Francisco","San Diego"]],["Texas",["Houston","Dallas","Austin"]],["New York",["New York City","Buffalo"]],["Florida",["Miami","Orlando","Tampa"]],["Washington",["Seattle","Spokane"]]],
-af:[["Kabul",["Kabul"]],["Herat",["Herat"]],["Kandahar",["Kandahar"]],["Balkh",["Mazar-i-Sharif"]],["Nangarhar",["Jalalabad"]]],
-in:[["Andhra Pradesh",["Amaravati","Visakhapatnam","Vijayawada"]],["Arunachal Pradesh",["Itanagar"]],["Assam",["Dispur","Guwahati"]],["Bihar",["Patna","Gaya"]],["Chhattisgarh",["Raipur"]],["Goa",["Panaji","Margao"]],["Gujarat",["Gandhinagar","Ahmedabad","Surat"]],["Haryana",["Chandigarh","Gurugram","Faridabad"]],["Himachal Pradesh",["Shimla","Dharamshala"]],["Jharkhand",["Ranchi","Jamshedpur"]],["Karnataka",["Bengaluru","Mysuru"]],["Kerala",["Thiruvananthapuram","Kochi"]],["Madhya Pradesh",["Bhopal","Indore"]],["Maharashtra",["Mumbai","Pune","Nagpur"]],["Manipur",["Imphal"]],["Meghalaya",["Shillong"]],["Mizoram",["Aizawl"]],["Nagaland",["Kohima","Dimapur"]],["Odisha",["Bhubaneswar","Cuttack"]],["Punjab",["Chandigarh","Ludhiana","Amritsar","Jalandhar"]],["Rajasthan",["Jaipur","Jodhpur","Udaipur"]],["Sikkim",["Gangtok"]],["Tamil Nadu",["Chennai","Coimbatore","Madurai"]],["Telangana",["Hyderabad","Warangal"]],["Tripura",["Agartala"]],["Uttar Pradesh",["Lucknow","Kanpur","Agra","Varanasi"]],["Uttarakhand",["Dehradun","Haridwar"]],["West Bengal",["Kolkata","Darjeeling"]],["Andaman and Nicobar",["Port Blair"]],["Chandigarh",["Chandigarh"]],["Dadra and Nagar Haveli and Daman and Diu",["Daman","Silvassa"]],["Delhi",["New Delhi"]],["Jammu and Kashmir",["Srinagar","Jammu"]],["Ladakh",["Leh","Kargil"]],["Lakshadweep",["Kavaratti"]],["Puducherry",["Puducherry"]]]
+pk:[
+["Punjab",["Lahore","Faisalabad","Rawalpindi","Multan","Gujranwala","Sialkot","Bahawalpur","Sargodha","Sheikhupura","Jhang","Rahim Yar Khan","Gujrat","Kasur","Okara","Sahiwal","Wah Cantonment","Dera Ghazi Khan","Chiniot","Kamoke","Hafizabad","Sadiqabad","Burewala","Khanewal","Pakpattan","Mianwali","Attock","Jhelum","Chakwal","Khushab","Vehari","Mandi Bahauddin","Narowal","Toba Tek Singh","Muzaffargarh","Layyah","Bhakkar","Rajanpur","Lodhran","Nankana Sahib","Murree"]],
+["Sindh",["Karachi","Hyderabad","Sukkur","Larkana","Nawabshah","Mirpur Khas","Jacobabad","Shikarpur","Khairpur","Dadu","Badin","Tando Allahyar","Tando Muhammad Khan","Thatta","Sujawal","Matiari","Sanghar","Umerkot","Tharparkar","Ghotki","Kashmore","Qambar Shahdadkot","Jamshoro","Naushahro Feroze"]],
+["Khyber Pakhtunkhwa",["Peshawar","Mardan","Abbottabad","Swat","Mingora","Kohat","Dera Ismail Khan","Bannu","Mansehra","Nowshera","Charsadda","Swabi","Haripur","Hangu","Tank","Lakki Marwat","Karak","Chitral","Dir","Buner","Shangla","Battagram","Kohistan","Malakand"]],
+["Balochistan",["Quetta","Gwadar","Turbat","Khuzdar","Hub","Chaman","Sibi","Loralai","Zhob","Dera Murad Jamali","Usta Muhammad","Pishin","Mastung","Kalat","Kharan","Nushki","Dalbandin","Pasni","Ormara","Jiwani"]],
+["Gilgit-Baltistan",["Gilgit","Skardu","Hunza","Ghizer","Diamer","Astore","Nagar","Shigar","Kharmang","Ghanche"]],
+["Azad Kashmir",["Muzaffarabad","Mirpur","Kotli","Rawalakot","Bagh","Bhimber","Hattian Bala","Haveli","Neelum","Sudhanoti"]],
+["Islamabad",["Islamabad"]]
+],
+ae:[
+["Dubai",["Dubai","Deira","Bur Dubai","Jebel Ali","Hatta"]],
+["Abu Dhabi",["Abu Dhabi","Al Ain","Madinat Zayed","Ruwais","Liwa"]],
+["Sharjah",["Sharjah","Khor Fakkan","Kalba","Dibba Al Hisn","Al Dhaid"]],
+["Ajman",["Ajman","Masfout","Manama"]],
+["Ras Al Khaimah",["Ras Al Khaimah","Al Rams","Digdaga"]],
+["Fujairah",["Fujairah","Dibba Al Fujairah","Masafi"]],
+["Umm Al Quwain",["Umm Al Quwain","Falaj Al Mualla"]]
+],
+sa:[
+["Riyadh",["Riyadh","Al Kharj","Dawadmi","Majmaah","Shaqra"]],
+["Makkah",["Makkah","Jeddah","Taif","Rabigh","Al Qunfudhah"]],
+["Madinah",["Madinah","Yanbu","Al Ula","Badr"]],
+["Eastern Province",["Dammam","Khobar","Dhahran","Jubail","Hofuf","Qatif","Hafr Al Batin"]],
+["Asir",["Abha","Khamis Mushait","Bisha","Mahayil"]],
+["Tabuk",["Tabuk","Duba","Umluj","Haql"]],
+["Hail",["Hail","Baqaa"]],
+["Qassim",["Buraidah","Unaizah","Ar Rass"]],
+["Jazan",["Jazan","Sabya","Abu Arish"]],
+["Najran",["Najran","Sharurah"]]
+],
+gb:[
+["England",["London","Manchester","Birmingham","Liverpool","Leeds","Sheffield","Bristol","Newcastle","Nottingham","Leicester","Coventry","Bradford","Stoke","Wolverhampton","Derby","Southampton","Portsmouth","Brighton","Plymouth","Exeter","York","Oxford","Cambridge"]],
+["Scotland",["Edinburgh","Glasgow","Aberdeen","Dundee","Inverness","Perth","Stirling"]],
+["Wales",["Cardiff","Swansea","Newport","Wrexham","Bangor"]],
+["Northern Ireland",["Belfast","Derry","Lisburn","Newry","Armagh"]]
+],
+us:[
+["California",["Los Angeles","San Francisco","San Diego","San Jose","Sacramento","Fresno","Oakland","Bakersfield","Anaheim","Riverside"]],
+["Texas",["Houston","Dallas","Austin","San Antonio","Fort Worth","El Paso","Arlington","Corpus Christi","Plano"]],
+["New York",["New York City","Buffalo","Rochester","Syracuse","Albany","Yonkers"]],
+["Florida",["Miami","Orlando","Tampa","Jacksonville","St Petersburg","Hialeah","Tallahassee","Fort Lauderdale"]],
+["Washington",["Seattle","Spokane","Tacoma","Vancouver","Bellevue"]],
+["Illinois",["Chicago","Aurora","Naperville","Joliet","Rockford"]],
+["Arizona",["Phoenix","Tucson","Mesa","Chandler","Scottsdale"]],
+["Pennsylvania",["Philadelphia","Pittsburgh","Allentown","Erie"]],
+["Ohio",["Columbus","Cleveland","Cincinnati","Toledo","Akron"]],
+["Georgia",["Atlanta","Augusta","Savannah","Athens"]]
+],
+af:[
+["Kabul",["Kabul","Paghman","Charikar"]],
+["Herat",["Herat","Karukh","Guzara"]],
+["Kandahar",["Kandahar","Spin Boldak"]],
+["Balkh",["Mazar-i-Sharif","Balkh","Khulm"]],
+["Nangarhar",["Jalalabad","Behsud"]],
+["Kunduz",["Kunduz","Imam Sahib"]],
+["Helmand",["Lashkar Gah","Gereshk"]],
+["Badakhshan",["Fayzabad","Kishim"]],
+["Ghazni",["Ghazni","Qarabagh"]],
+["Paktia",["Gardez","Zurmat"]]
+],
+in:[
+["Maharashtra",["Mumbai","Pune","Nagpur","Nashik","Aurangabad","Solapur","Kolhapur"]],
+["Delhi",["New Delhi","Delhi"]],
+["Karnataka",["Bengaluru","Mysuru","Hubballi","Mangaluru","Belagavi"]],
+["Tamil Nadu",["Chennai","Coimbatore","Madurai","Tiruchirappalli","Salem"]],
+["Uttar Pradesh",["Lucknow","Kanpur","Agra","Varanasi","Meerut","Prayagraj","Ghaziabad","Noida"]],
+["Gujarat",["Ahmedabad","Surat","Vadodara","Rajkot","Gandhinagar","Bhavnagar"]],
+["Rajasthan",["Jaipur","Jodhpur","Udaipur","Kota","Ajmer","Bikaner"]],
+["West Bengal",["Kolkata","Howrah","Darjeeling","Siliguri","Durgapur"]],
+["Punjab",["Ludhiana","Amritsar","Jalandhar","Patiala","Bathinda","Chandigarh"]],
+["Kerala",["Thiruvananthapuram","Kochi","Kozhikode","Thrissur","Kollam"]],
+["Telangana",["Hyderabad","Warangal","Nizamabad","Karimnagar"]],
+["Andhra Pradesh",["Visakhapatnam","Vijayawada","Guntur","Nellore","Tirupati"]],
+["Madhya Pradesh",["Bhopal","Indore","Jabalpur","Gwalior","Ujjain"]],
+["Bihar",["Patna","Gaya","Bhagalpur","Muzaffarpur"]],
+["Haryana",["Gurugram","Faridabad","Panipat","Ambala","Karnal"]],
+["Assam",["Guwahati","Dispur","Dibrugarh","Silchar"]],
+["Odisha",["Bhubaneswar","Cuttack","Rourkela","Puri"]],
+["Jharkhand",["Ranchi","Jamshedpur","Dhanbad","Bokaro"]],
+["Chhattisgarh",["Raipur","Bhilai","Bilaspur"]],
+["Uttarakhand",["Dehradun","Haridwar","Roorkee","Haldwani"]],
+["Himachal Pradesh",["Shimla","Dharamshala","Solan","Mandi"]],
+["Jammu and Kashmir",["Srinagar","Jammu","Anantnag","Baramulla"]],
+["Goa",["Panaji","Margao","Vasco da Gama","Mapusa"]]
+],
+au:[["New South Wales",["Sydney","Newcastle","Wollongong","Central Coast"]],["Victoria",["Melbourne","Geelong","Ballarat","Bendigo"]],["Queensland",["Brisbane","Gold Coast","Sunshine Coast","Townsville","Cairns"]],["Western Australia",["Perth","Mandurah","Bunbury"]],["South Australia",["Adelaide","Mount Gambier"]],["Tasmania",["Hobart","Launceston"]]],
+ca:[["Ontario",["Toronto","Ottawa","Hamilton","London","Kitchener"]],["Quebec",["Montreal","Quebec City","Laval","Gatineau"]],["British Columbia",["Vancouver","Victoria","Kelowna","Surrey"]],["Alberta",["Calgary","Edmonton","Red Deer"]],["Manitoba",["Winnipeg","Brandon"]],["Saskatchewan",["Saskatoon","Regina"]]],
+bd:[["Dhaka",["Dhaka","Gazipur","Narayanganj"]],["Chattogram",["Chattogram","Cox Bazar","Comilla"]],["Khulna",["Khulna","Jessore"]],["Rajshahi",["Rajshahi","Bogura"]],["Sylhet",["Sylhet","Moulvibazar"]],["Barishal",["Barishal","Patuakhali"]],["Rangpur",["Rangpur","Dinajpur"]]],
+qa:[["Doha",["Doha","Al Rayyan","Al Wakrah","Lusail","Al Khor","Umm Salal","Al Shamal"]]],
+kw:[["Kuwait",["Kuwait City","Hawalli","Salmiya","Jahra","Ahmadi","Farwaniya","Mangaf"]]],
+om:[["Muscat",["Muscat","Seeb","Bawshar"]],["Dhofar",["Salalah","Taqah"]],["Al Batinah",["Sohar","Saham","Barka"]],["Ad Dakhiliyah",["Nizwa","Bahla"]]],
+tr:[["Istanbul",["Istanbul"]],["Ankara",["Ankara"]],["Izmir",["Izmir"]],["Antalya",["Antalya","Alanya"]],["Bursa",["Bursa"]],["Adana",["Adana"]],["Gaziantep",["Gaziantep"]],["Konya",["Konya"]]],
+de:[["Berlin",["Berlin"]],["Bavaria",["Munich","Nuremberg","Augsburg"]],["Hamburg",["Hamburg"]],["North Rhine",["Cologne","Dusseldorf","Dortmund","Essen"]],["Baden",["Stuttgart","Mannheim","Karlsruhe"]],["Hesse",["Frankfurt","Wiesbaden","Kassel"]]],
+fr:[["Paris",["Paris"]],["Provence",["Marseille","Nice","Toulon"]],["Lyon",["Lyon","Saint Etienne"]],["Toulouse",["Toulouse","Montpellier"]],["Bordeaux",["Bordeaux"]],["Nantes",["Nantes"]],["Lille",["Lille"]]],
+cn:[["Beijing",["Beijing"]],["Shanghai",["Shanghai"]],["Guangdong",["Guangzhou","Shenzhen","Dongguan","Foshan"]],["Sichuan",["Chengdu","Mianyang"]],["Zhejiang",["Hangzhou","Ningbo","Wenzhou"]],["Jiangsu",["Nanjing","Suzhou","Wuxi"]]],
+jp:[["Tokyo",["Tokyo"]],["Osaka",["Osaka","Sakai"]],["Kyoto",["Kyoto"]],["Hokkaido",["Sapporo","Asahikawa"]],["Aichi",["Nagoya","Toyota"]],["Fukuoka",["Fukuoka","Kitakyushu"]]],
+my:[["Kuala Lumpur",["Kuala Lumpur"]],["Selangor",["Shah Alam","Petaling Jaya","Subang Jaya","Klang"]],["Penang",["George Town","Butterworth"]],["Johor",["Johor Bahru","Batu Pahat"]],["Sabah",["Kota Kinabalu","Sandakan"]],["Sarawak",["Kuching","Miri"]]],
+id:[["Jakarta",["Jakarta"]],["West Java",["Bandung","Bekasi","Bogor","Depok"]],["East Java",["Surabaya","Malang","Sidoarjo"]],["Central Java",["Semarang","Surakarta"]],["Bali",["Denpasar","Ubud"]],["North Sumatra",["Medan","Binjai"]]],
+th:[["Bangkok",["Bangkok"]],["Chiang Mai",["Chiang Mai"]],["Phuket",["Phuket"]],["Pattaya",["Pattaya"]],["Khon Kaen",["Khon Kaen"]],["Hat Yai",["Hat Yai"]]],
+kr:[["Seoul",["Seoul"]],["Busan",["Busan"]],["Incheon",["Incheon"]],["Daegu",["Daegu"]],["Daejeon",["Daejeon"]],["Gwangju",["Gwangju"]],["Jeju",["Jeju City"]]],
+eg:[["Cairo",["Cairo","Giza"]],["Alexandria",["Alexandria"]],["Luxor",["Luxor"]],["Aswan",["Aswan"]],["Port Said",["Port Said"]],["Suez",["Suez"]]],
+np:[["Bagmati",["Kathmandu","Lalitpur","Bhaktapur"]],["Gandaki",["Pokhara"]],["Lumbini",["Butwal","Nepalgunj"]],["Koshi",["Biratnagar","Dharan"]]],
+lk:[["Western",["Colombo","Negombo","Kalutara"]],["Central",["Kandy","Matale"]],["Southern",["Galle","Matara"]],["Northern",["Jaffna"]]],
+it:[["Lazio",["Rome"]],["Lombardy",["Milan","Brescia"]],["Campania",["Naples","Salerno"]],["Sicily",["Palermo","Catania","Messina"]],["Veneto",["Venice","Verona","Padua"]],["Tuscany",["Florence","Pisa"]]],
+es:[["Madrid",["Madrid"]],["Catalonia",["Barcelona","Girona","Tarragona"]],["Andalusia",["Seville","Malaga","Granada","Cordoba"]],["Valencia",["Valencia","Alicante"]],["Basque",["Bilbao","San Sebastian"]]],
+ru:[["Moscow",["Moscow"]],["Saint Petersburg",["Saint Petersburg"]],["Novosibirsk",["Novosibirsk"]],["Yekaterinburg",["Yekaterinburg"]],["Kazan",["Kazan"]],["Sochi",["Sochi"]]]
 };
 const SEED_USERS=[
 ['Ahmed','pk','Lahore'],['Sara','pk','Lahore'],['Ali','pk','Faisalabad'],['Fatima','pk','Karachi'],['Usman','pk','Islamabad'],['Ayesha','pk','Rawalpindi'],
 ['Omar','ae','Dubai'],['Layla','ae','Dubai'],['Khalid','ae','Sharjah'],['Mariam','ae','Abu Dhabi'],
-['Rahul','in','Mumbai'],['Priya','in','Delhi'],['Arjun','in','Bengaluru'],
+['Rahul','in','Mumbai'],['Priya','in','New Delhi'],['Arjun','in','Bengaluru'],
 ['Yusuf','sa','Riyadh'],['Noor','sa','Jeddah'],
 ['James','gb','London'],['Emma','gb','Manchester'],
 ['John','us','New York City'],['Emily','us','Los Angeles'],
@@ -272,7 +366,7 @@ function countryTotalUsers(code){let total=hashNum('country:'+code,5000,95000);i
 function cityTotalUsers(code,city){let total=hashNum('city:'+code+':'+city,200,9000);if(user&&((user.orig==code&&user.origCity==city)||(user.res==code&&user.resCity==city)))total+=1;return total}
 function citiesOf(code){
  if(!STATES[code])return ['Capital City','Other City'];
- let list=[];STATES[code].forEach(s=>s[1].forEach(c=>{if(!list.includes(c))list.push(c)}));return list;
+ let list=[];STATES[code].forEach(s=>s[1].forEach(c=>{if(!list.includes(c))list.push(c)}));return list.sort();
 }
 function fillCities(which){
  let code=$(which=='orig'?'worig':'wres').value;
@@ -470,19 +564,31 @@ function buyVisa(code,name){
  coins-=p;if(!visas.includes(code))visas.push(code);localStorage.setItem('visas',JSON.stringify(visas));save();alert('🛂 '+name+' visa received!');draw();showUser();enterCountry(code,name);
 }
 function openStates(code,name){
- let list=STATES[code];if(!list){openChat(name,'home');return}
- go('states');$('statesTitle').textContent=name+' - States';$('statesCount').innerHTML='Total '+list.length+' states • 👥 Total Users: <b>'+countryTotalUsers(code).toLocaleString()+'</b>';$('statesList').innerHTML='';
+ currentStateCode=code;currentStateCountry=name;
+ if(!STATES[code]){openChat(name,'home');return}
+ go('states');drawStates();
+}
+function drawStates(){
+ let code=currentStateCode,name=currentStateCountry,list=STATES[code];
+ if(!list)return;
+ let q=($('citySearch').value||'').toLowerCase();
+ $('statesTitle').textContent=name+' - States';
+ $('statesCount').innerHTML='Total '+list.length+' states • 🏙️ Total Cities: <b>'+citiesOf(code).length+'</b> • 👥 Total Users: <b>'+countryTotalUsers(code).toLocaleString()+'</b>';
+ $('statesList').innerHTML='';
  list.forEach((s,i)=>{
+  let cities=s[1].filter(city=>!q||city.toLowerCase().includes(q)||s[0].toLowerCase().includes(q));
+  if(q&&!cities.length)return;
   let key=code+':'+s[0],owner=stateOwners[key],p=statePrice(code,i),app=applications.find(a=>a[0]==key);
   let hostPart=app?(app[3]=='Accepted'?'<p class="free">🎤 You are Host here ✔</p>':'<p class="pending">🎤 Host application Pending</p>'):'<button class="hostbtn" onclick="applyJob(\''+code+'\',\''+s[0].replace(/'/g,'')+'\',\''+name.replace(/'/g,'')+'\')">🎤 Apply Host Job</button>';
-  let cityButtons=s[1].map(city=>'<button class="citybtn" onclick="openCityUsers(\''+code+'\',\''+name.replace(/'/g,'')+'\',\''+s[0].replace(/'/g,'')+'\',\''+city.replace(/'/g,'')+'\')">🏙️ '+city+' 👥 '+cityTotalUsers(code,city).toLocaleString()+'</button>').join('');
+  let cityButtons=cities.map(city=>'<button class="citybtn" onclick="openCityUsers(\''+code+'\',\''+name.replace(/'/g,'')+'\',\''+s[0].replace(/'/g,'')+'\',\''+city.replace(/'/g,'')+'\')">🏙️ '+city+' 👥 '+cityTotalUsers(code,city).toLocaleString()+'</button>').join('');
   let d=document.createElement('div');d.className='card';
-  d.innerHTML='<div><h3>'+s[0]+'</h3><p>Cities - tap a city to see its users:</p>'+cityButtons
+  d.innerHTML='<div><h3>'+s[0]+' ('+s[1].length+' cities)</h3><p>Cities - tap a city to see its users:</p>'+cityButtons
   +(owner?'<p class="free">👑 Owner: '+esc(owner)+'</p>':'<p class="price">Price: 🪙 '+p.toLocaleString()+' coins</p>')
   +'<button class="chat" onclick="openChat(\''+name.replace(/'/g,'')+' - '+s[0].replace(/'/g,'')+'\',\'states\')">💬 Enter Chat</button>'+hostPart+'</div>'
   +(owner?'':'<button class="green" onclick="buyState(\''+code+'\',\''+name.replace(/'/g,'')+'\',\''+s[0].replace(/'/g,'')+'\','+p+')">Buy State</button>');
   $('statesList').appendChild(d);
  });
+ if(!$('statesList').innerHTML)$('statesList').innerHTML='<div class="box">City not found. Check the spelling.</div>';
 }
 function buyState(code,country,state,p){
  if(!user){$('welcome').style.display='flex';return}
@@ -518,7 +624,7 @@ function draw(){
   let d=document.createElement('div');d.className='card';
   let mine=user&&(c[0]==user.orig||c[0]==user.res),hasVisa=visas.includes(c[0]),canEnter=mine||hasVisa||(user&&user.owner)||c[0]=='pk';
   let tag=c[0]==(user&&user.orig)?'<p class="free">✔ Original Country - Entry FREE</p>':c[0]==(user&&user.res)?'<p class="free">🏠 Residency - Entry FREE</p>':hasVisa?'<p class="free">🛂 Visa - Entry FREE</p>':c[0]=='pk'?'<p class="free">✔ Entry FREE</p>':'<p class="price">Visa: 🪙 '+priceOf(c[0]).toLocaleString()+' coins</p>';
-  let statesBtn=STATES[c[0]]?'<button class="statebtn" onclick="enterCountry(\''+c[0]+'\',\''+c[1].replace(/'/g,'')+'\')">🏙️ States ('+STATES[c[0]].length+')</button>':'';
+  let statesBtn=STATES[c[0]]?'<button class="statebtn" onclick="enterCountry(\''+c[0]+'\',\''+c[1].replace(/'/g,'')+'\')">🏙️ States ('+STATES[c[0]].length+') Cities ('+citiesOf(c[0]).length+')</button>':'';
   let right='<div>'+tag+'<button class="chat" onclick="openChat(\''+c[1].replace(/'/g,'')+'\',\'home\')">💬 Enter Chat</button>'+statesBtn+'<button class="videobtn" onclick="openCountryVideos(\''+c[0]+'\')">🎬 Videos</button></div>'
   +(c[0]=='pk'?'<button class="green">Not for Sale</button>':'<button class="green" onclick="'+(canEnter?'enterCountry(\''+c[0]+'\',\''+c[1].replace(/'/g,'')+'\')':'buyVisa(\''+c[0]+'\',\''+c[1].replace(/'/g,'')+'\')')+'">'+(canEnter?'Enter FREE':'Buy Visa')+'</button>');
   d.innerHTML='<img src="https://flagcdn.com/w160/'+c[0]+'.png" onerror="this.style.display=\'none\'"><div><h3>'+c[1]+'</h3><p>Language: '+c[2]+'</p><p class="users">👥 Total Users: '+countryTotalUsers(c[0]).toLocaleString()+'</p>'+right+'</div>';$('list').appendChild(d);
