@@ -164,7 +164,7 @@ function draw(){
   let btn=mine||hasVisa?'Entry FREE':'Buy Visa';
   let right=c[0]=='pk'
    ?'<div><p>Our Home</p><p>👑 Owner: FREE</p>'+tag+'<button class="chat" onclick="alert(\'Pakistan Chat me welcome! 🇵🇰\')">💬 Enter Chat</button></div><button class="green">Not for Sale</button>'
-   :'<div>'+tag+'<button class="chat" onclick="alert(\''+c[1].replace(/'/g,'')+' Chat me welcome!\')">💬 Enter Chat</button></div><button class="green" onclick="'+(mine||hasVisa?'alert(\'Entry FREE hai ✅\')':'buyVisa(\''+c[0]+'\',\''+c[1].replace(/'/g,'')+'\')')+'">'+btn+'</button>';
+   :'<div>'+tag+'<button class="chat" onclick="alert(\''+c[1].replace(/'/g,'')+' Chat me welcome!\')">💬 Enter Chat</button></div><button class="green" onclick="alert(\''+(mine?'Entry FREE hai ✅':'Visa lagega 🛂 Owner ke liye FREE 👑')+'\')">'+(mine?'Entry FREE':'Buy FREE')+'</button>';
   d.innerHTML='<img src="https://flagcdn.com/w160/'+c[0]+'.png" onerror="this.style.display=\'none\'"><div><h3>'+c[1]+'</h3><p>Language: '+c[2]+'</p>'+right+'</div>';
   $('list').appendChild(d);
  });
@@ -219,8 +219,7 @@ function saveUser(){
  user={name:$('wname').value.trim()||'Player',orig:$('worig').value,res:$('wres').value,phone:$('wphone').value};
  localStorage.setItem('user',JSON.stringify(user));showUser();
 }
-/* SAB MULK load karo */
-fetch('https://restcountries.com/v3.1/all?fields=name,cca2,languages,idd')
+fetch('https://cdn.jsdelivr.net/npm/world-countries@5/countries.json')
 .then(r=>r.json()).then(data=>{
  countries=data.filter(c=>c.cca2).map(c=>[
   c.cca2.toLowerCase(),c.name.common,
