@@ -13,11 +13,13 @@ h1{font-size:28px;margin:8px 0 14px;text-align:center}
 .globe{width:190px;height:190px;border-radius:50%;background-color:#1a5fb4;background-image:url('https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/textures/planets/earth_atmos_2048.jpg');background-repeat:repeat-x;background-size:auto 100%;animation:spin 16s linear infinite;box-shadow:inset -35px -15px 45px rgba(0,0,0,.85),inset 18px 12px 30px rgba(255,255,255,.25),0 0 45px rgba(50,140,255,.85)}
 @keyframes spin{from{background-position:0 0}to{background-position:-380px 0}}
 .bar{background:#10265c;border-radius:12px;padding:13px 16px;display:flex;justify-content:space-between;font-weight:bold;font-size:15px}
+.levelbar{background:#081a44;border:2px solid #ffc400;border-radius:12px;padding:11px 16px;font-weight:bold;margin-top:10px;text-align:center}
 .profile{background:#10265c;border:1px solid #ffc400;border-radius:12px;padding:11px 16px;font-weight:bold;margin-bottom:12px}
 .profile img{width:34px;height:24px;object-fit:cover;border-radius:4px;vertical-align:-6px}
 .profile button{float:right;background:#ffc400;border:0;padding:7px 14px;border-radius:18px;font-weight:bold;cursor:pointer}
 .verified{color:#00e676}.guest{color:#ffab40}
 .buy{width:100%;background:linear-gradient(#ffc400,#ff9d00);border:0;border-radius:12px;padding:16px;font-size:19px;font-weight:bold;color:#fff;margin:14px 0;cursor:pointer}
+.notibtn{width:100%;background:#10265c;border:2px solid #e91e63;border-radius:12px;padding:14px;font-size:17px;font-weight:bold;color:#fff;margin:0 0 14px;cursor:pointer}
 .backbtn{width:100%;background:#10265c;border:2px solid #ffc400;border-radius:12px;padding:14px;font-size:17px;font-weight:bold;color:#fff;margin:6px 0;cursor:pointer}
 .stepdots{font-size:20px;letter-spacing:6px;color:#ffc400;margin:10px 0}
 .review{background:#081a44;border-radius:14px;padding:16px;text-align:left;line-height:1.9;margin:12px 0}
@@ -40,12 +42,18 @@ h1{font-size:28px;margin:8px 0 14px;text-align:center}
 .statebtn{background:#ffc400;color:#000;border:0;padding:9px 16px;border-radius:20px;font-weight:bold;cursor:pointer;margin:8px 6px 0 0}
 .videobtn{background:#e91e63;color:#fff;border:0;padding:9px 16px;border-radius:20px;font-weight:bold;cursor:pointer;margin:8px 6px 0 0}
 .livebtn{width:100%;background:#d50000;border:0;border-radius:12px;padding:15px;font-size:18px;font-weight:bold;color:#fff;margin:10px 0;cursor:pointer}
+.pkbtn{width:100%;background:linear-gradient(#7b1fa2,#e91e63);border:0;border-radius:12px;padding:15px;font-size:18px;font-weight:bold;color:#fff;margin:10px 0;cursor:pointer}
+#pkBox{display:none;background:#1a0033;border:2px solid #e91e63;border-radius:16px;padding:16px;margin:12px 0}
+.pkscore{display:flex;justify-content:space-around;font-weight:bold;font-size:18px;margin:10px 0}
+.pkscore span{display:block;font-size:30px;color:#ffc400}
 #liveBox{display:none;background:linear-gradient(135deg,#4a0000,#1a0033);border:2px solid #d50000;border-radius:16px;padding:16px;margin:10px 0;text-align:center}
 #liveVideo{width:100%;max-height:420px;border-radius:12px;background:#000;margin:10px 0;display:none}
 .guestgrid{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:12px 0}
 .guesttile{background:#081a44;border:2px solid #00e676;border-radius:16px;padding:14px;width:46%;min-width:150px}
 .guesttile .face{font-size:52px}
 .callbtn{background:#00c853;color:#fff;border:0;border-radius:20px;padding:11px 15px;font-size:15px;font-weight:bold;cursor:pointer;margin:6px 4px 0 0}
+.reportbtn{background:#10265c;color:#fff;border:2px solid #ffab40;border-radius:20px;padding:11px 15px;font-size:15px;font-weight:bold;cursor:pointer;margin:6px 4px 0 0}
+.blockbtn{background:#d50000;color:#fff;border:0;border-radius:20px;padding:11px 15px;font-size:15px;font-weight:bold;cursor:pointer;margin:6px 4px 0 0}
 .giftbtn{background:#10265c;color:#fff;border:2px solid #ffc400;border-radius:14px;padding:12px 10px;font-size:16px;font-weight:bold;cursor:pointer;margin:5px}
 .shopbtn{background:#0d2b6b;color:#fff;border:2px solid #ffc400;border-radius:16px;padding:16px 10px;font-size:17px;font-weight:bold;cursor:pointer;margin:6px;width:44%}
 .wrow{display:flex;justify-content:space-between;background:#081a44;border-radius:12px;padding:13px 16px;margin:8px 0;font-weight:bold;text-align:left}
@@ -103,6 +111,8 @@ nav button{background:none;border:0;color:#fff;font-size:10px;cursor:pointer}
 #callBox{display:none;background:linear-gradient(135deg,#00331a,#081a44);border:2px solid #00e676;border-radius:16px;padding:18px;margin:12px 0;text-align:center}
 #callVideo{width:100%;max-height:400px;border-radius:12px;background:#000;margin:10px 0;display:none}
 .endcall{width:100%;background:#d50000;border:0;border-radius:12px;padding:15px;font-size:18px;font-weight:bold;color:#fff;margin:10px 0;cursor:pointer}
+.notirow{background:#0d2b6b;border-left:5px solid #e91e63;border-radius:12px;padding:14px;margin-bottom:12px;text-align:left;line-height:1.6}
+.notirow small{color:#9fd8ff}
 </style>
 </head>
 <body>
@@ -153,11 +163,21 @@ nav button{background:none;border:0;color:#fff;font-size:10px;cursor:pointer}
 <div class="authbar"><button onclick="welcome.style.display='flex';showTab('up')">Sign Up</button><button onclick="welcome.style.display='flex';showTab('in')">Sign In</button></div>
 <div class="profile" id="profile" style="display:none"></div>
 <div class="bar"><span>🪙 <span id="coins">10000</span></span><span>💵 $<span id="dollars">0</span></span><span>👑 Owner - All Free</span></div>
+<div class="levelbar" id="levelBar">⭐ Level 1 • XP 0</div>
 <button class="buy" onclick="buyCoins()">🪙 Buy Coins</button>
+<button class="notibtn" onclick="go('notifications');drawNotifications()">🔔 Notifications (<span id="notiCount">0</span>)</button>
 
 <div id="home" class="page on"><input class="search" id="search" placeholder="🔍 Search country" oninput="draw()"><div class="msg" id="count">Loading countries...</div><div id="list"></div></div>
 <div id="states" class="page"><button class="back" onclick="go('home')">⬅ Back to Countries</button><div class="big" id="statesTitle"></div><div class="msg" id="statesCount"></div><input class="search" id="citySearch" placeholder="🔍 Search city, e.g. Sialkot" oninput="drawStates()"><div id="statesList"></div></div>
 <div id="cityusers" class="page"><button class="back" onclick="go('states')">⬅ Back to States</button><div class="big" id="cityTitle"></div><div class="msg" id="cityCount"></div><div id="cityUsersList"></div></div>
+
+<div id="notifications" class="page">
+<button class="back" onclick="go('home')">⬅ Back</button>
+<div class="big">🔔 Notifications</div>
+<p class="msg">Message, gift, follow, call and level up will show here.</p>
+<div id="notiList"></div>
+<button class="backbtn" onclick="clearNotifications()">🗑️ Clear All Notifications</button>
+</div>
 
 <div id="chatroom" class="page">
 <button class="back" onclick="stopLive();go(chatBack)">⬅ Back</button><div class="big" id="chatTitle">💬 Chat Room</div>
@@ -169,6 +189,13 @@ nav button{background:none;border:0;color:#fff;font-size:10px;cursor:pointer}
 <video id="liveVideo" autoplay playsinline muted></video>
 <p id="liveInfo">👁️ 0 viewers</p>
 <p class="msg" id="cameraMsg">🎁 Send a test gift</p>
+<button class="pkbtn" id="pkStartBtn" onclick="startPK()">⚔️ Start PK Battle vs Sara</button>
+<div id="pkBox">
+<div class="big">⚔️ PK Battle</div>
+<p class="msg" id="pkTime">⏰ 30 seconds</p>
+<div class="pkscore"><div>You<span id="pkMyScore">0</span></div><div>VS</div><div>Sara<span id="pkOppScore">0</span></div></div>
+<p class="msg" id="pkMsg">Send gifts below. Gift points will add to your score.</p>
+</div>
 <div class="big">📞 Guests on Call</div>
 <div class="guestgrid" id="guestGrid"><p class="msg">No guest on call yet</p></div>
 <div class="big">📞 Invite Guest on Call</div>
@@ -187,6 +214,8 @@ nav button{background:none;border:0;color:#fff;font-size:10px;cursor:pointer}
 <p class="msg">Private message, voice message and calling. Tap a user.</p>
 <input class="search" id="inboxSearch" placeholder="🔍 Search user, e.g. Ahmed" oninput="drawInbox()">
 <div id="inboxList"></div>
+<div class="big">🚫 Blocked Users</div>
+<div id="blockedList">No blocked user</div>
 </div>
 
 <div id="inboxchat" class="page">
@@ -195,6 +224,8 @@ nav button{background:none;border:0;color:#fff;font-size:10px;cursor:pointer}
 <p class="msg" id="inboxStatus">🟢 Online</p>
 <button class="callbtn" onclick="startCall('audio')">📞 Audio Call</button>
 <button class="callbtn" onclick="startCall('video')">📹 Video Call</button>
+<button class="reportbtn" onclick="reportUser()">⚠️ Report</button>
+<button class="blockbtn" onclick="blockUser()">🚫 Block</button>
 <div id="callBox">
 <div class="big" id="callTitle">📞 Calling...</div>
 <div style="font-size:64px">😊</div>
@@ -286,8 +317,13 @@ let profileData=JSON.parse(localStorage.getItem('profileData')||'{"username":"",
 let registeredUsers=JSON.parse(localStorage.getItem('registeredUsers')||'[]');
 let followingList=JSON.parse(localStorage.getItem('followingList')||'[]');
 let myGifts=JSON.parse(localStorage.getItem('myGifts')||'{}');
+let notifications=JSON.parse(localStorage.getItem('notifications')||'[]');
+let blockedUsers=JSON.parse(localStorage.getItem('blockedUsers')||'[]');
+let reports=JSON.parse(localStorage.getItem('reports')||'[]');
+let xp=+(localStorage.getItem('xp')||0);
 let myVideos=[],selectedVideoUrl='',chatRoom='',chatBack='home',recorder=null,voiceChunks=[],liveTimer=null,viewers=0,currentStateCode='',currentStateCountry='',liveStream=null,lastCity=null,liveGuests=[];
 let inboxUser='',inboxRecorder=null,inboxVoiceChunks=[],callTimer=null,callSeconds=0,callStream=null,callTimeout=null;
+let pkActive=false,pkMy=0,pkOpp=0,pkSeconds=0,pkTimer=null;
 const GIFTS=[['🌹 Rose',100],['🍫 Chocolate',300],['🎂 Cake',500],['🚗 Car',1000],['🏍️ Bike',2000],['✈️ Plane',5000],['👑 Crown',10000],['💎 Diamond',20000],['🏰 Castle',50000],['🚀 Rocket',100000]];
 const INFO={pk:['Urdu','+92'],af:['Pashto','+93'],ae:['Arabic','+971'],sa:['Arabic','+966'],in:['Hindi','+91'],gb:['English','+44'],us:['English','+1'],au:['English','+61'],ca:['English','+1'],bd:['Bengali','+880'],cn:['Chinese','+86'],jp:['Japanese','+81'],de:['German','+49'],fr:['French','+33'],qa:['Arabic','+974'],kw:['Arabic','+965'],om:['Arabic','+968'],tr:['Turkish','+90'],ir:['Persian','+98'],iq:['Arabic','+964'],eg:['Arabic','+20'],np:['Nepali','+977'],lk:['Sinhala','+94'],my:['Malay','+60'],id:['Indonesian','+62'],th:['Thai','+66'],kr:['Korean','+82'],ru:['Russian','+7'],it:['Italian','+39'],es:['Spanish','+34'],pt:['Portuguese','+351'],nl:['Dutch','+31'],ch:['German','+41'],se:['Swedish','+46'],no:['Norwegian','+47'],dk:['Danish','+45'],nz:['English','+64'],sg:['English','+65']};
 let countries=[['pk','Pakistan','Urdu',0,'+92'],['af','Afghanistan','Pashto',0,'+93'],['ae','United Arab Emirates','Arabic',0,'+971'],['sa','Saudi Arabia','Arabic',0,'+966'],['in','India','Hindi',0,'+91'],['gb','United Kingdom','English',0,'+44'],['us','United States','English',0,'+1'],['au','Australia','English',0,'+61']];
@@ -347,6 +383,31 @@ const byCode=c=>countries.find(x=>x[0]==c)||countries[0];
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 let user=JSON.parse(localStorage.getItem('user')||'null');
 function isVerified(){return user&&(user.owner||user.provider||user.phone==user.orig||user.phone==user.res)}
+function levelOf(){return Math.floor(xp/1000)+1}
+function drawLevel(){
+ if($('levelBar'))$('levelBar').textContent='⭐ Level '+levelOf()+' • XP '+xp.toLocaleString()+' • Next Level at '+(levelOf()*1000).toLocaleString()+' XP';
+ if($('notiCount'))$('notiCount').textContent=notifications.length;
+}
+function addNotification(text){
+ notifications.unshift([text,new Date().toLocaleString()]);
+ notifications=notifications.slice(0,50);
+ localStorage.setItem('notifications',JSON.stringify(notifications));
+ drawLevel();
+}
+function drawNotifications(){
+ drawLevel();
+ $('notiList').innerHTML=notifications.length?notifications.map(n=>'<div class="notirow">🔔 '+esc(n[0])+'<br><small>'+esc(n[1])+'</small></div>').join(''):'<div class="box">No notification yet</div>';
+}
+function clearNotifications(){notifications=[];localStorage.setItem('notifications',JSON.stringify(notifications));drawNotifications()}
+function addXP(amount,reason){
+ let before=levelOf();
+ xp+=amount;localStorage.setItem('xp',xp);drawLevel();
+ if(levelOf()>before){
+  addNotification('⭐ Level Up! You are now Level '+levelOf());
+  alert('⭐ Level Up!\nYou are now Level '+levelOf());
+ }
+ drawProfile();
+}
 function hashNum(text,min,max){let h=0;for(let i=0;i<text.length;i++)h=(h*31+text.charCodeAt(i))%100000;return min+(h%(max-min))}
 function countryTotalUsers(code){
  let total=hashNum('country:'+code,5000,95000);
@@ -390,7 +451,7 @@ function followButton(key){
 }
 function toggleFollow(key){
  if(followingList.includes(key))followingList=followingList.filter(k=>k!=key);
- else followingList.push(key);
+ else{followingList.push(key);addNotification('👥 You followed '+key.split('|')[0]);addXP(20,'follow')}
  localStorage.setItem('followingList',JSON.stringify(followingList));
  drawProfile();
  if(lastCity)openCityUsers(lastCity[0],lastCity[1],lastCity[2],lastCity[3]);
@@ -417,12 +478,35 @@ function drawInbox(){
  let people=SEED_USERS.map(u=>({name:u[0],place:u[2]+', '+byCode(u[1])[1]}));
  registeredUsers.forEach(u=>{if(!user||u.name!=user.name)people.push({name:u.name,place:(u.resCity||'')+', '+byCode(u.res)[1]})});
  let seen={},list=[];
- people.forEach(p=>{if(!seen[p.name]&&p.name.toLowerCase().includes(q)){seen[p.name]=1;list.push(p)}});
+ people.forEach(p=>{if(!seen[p.name]&&!blockedUsers.includes(p.name)&&p.name.toLowerCase().includes(q)){seen[p.name]=1;list.push(p)}});
  $('inboxList').innerHTML=list.length?list.map(p=>{
   let saved=JSON.parse(localStorage.getItem('inbox:'+p.name)||'[]');
   let last=saved.length?saved[saved.length-1][1]:'Tap to start chat';
   return '<button class="inboxrow" onclick="openInbox(\''+p.name.replace(/'/g,'')+'\')"><span class="face">😊</span><span><b>'+esc(p.name)+'</b> <span class="online">🟢 Online</span><br><small>'+esc(p.place)+'</small><br><small>'+esc(last)+'</small></span></button>';
  }).join(''):'<div class="box">User not found. Check the spelling.</div>';
+ $('blockedList').innerHTML=blockedUsers.length?blockedUsers.map(name=>'<div class="vcard"><b>🚫 '+esc(name)+'</b><br><button class="vbtn" onclick="unblockUser(\''+name.replace(/'/g,'')+'\')">✔ Unblock</button></div>').join(''):'No blocked user';
+}
+function reportUser(){
+ if(!inboxUser)return;
+ reports.push([inboxUser,new Date().toLocaleString()]);
+ localStorage.setItem('reports',JSON.stringify(reports));
+ addNotification('⚠️ You reported '+inboxUser);
+ alert('⚠️ Report sent!\nOwner will check '+inboxUser+'.');
+}
+function blockUser(){
+ if(!inboxUser)return;
+ if(!confirm('Block '+inboxUser+'? This user will disappear from your Inbox.'))return;
+ if(!blockedUsers.includes(inboxUser))blockedUsers.push(inboxUser);
+ localStorage.setItem('blockedUsers',JSON.stringify(blockedUsers));
+ addNotification('🚫 You blocked '+inboxUser);
+ endCall(false);go('inbox');drawInbox();
+ alert('🚫 '+inboxUser+' blocked.');
+}
+function unblockUser(name){
+ blockedUsers=blockedUsers.filter(n=>n!=name);
+ localStorage.setItem('blockedUsers',JSON.stringify(blockedUsers));
+ addNotification('✔ You unblocked '+name);
+ drawInbox();
 }
 function addInboxBubble(name,text,me){
  let d=document.createElement('div');d.className='bubble'+(me?' me':'');
@@ -453,6 +537,7 @@ function sendInboxMsg(){
   if(inboxUser!=target)return;
   let reply='Theek hai, samajh gaya 👍';
   addInboxBubble(target,reply,false);saveInbox(target,reply);
+  addNotification('✉️ New message from '+target);
  },1000);
 }
 async function toggleInboxVoice(){
@@ -470,7 +555,7 @@ async function toggleInboxVoice(){
    $('inboxBox').appendChild(d);$('inboxBox').scrollTop=$('inboxBox').scrollHeight;
    saveInbox(user?user.name:'Guest','🎤 Voice message');
    let target=inboxUser;
-   setTimeout(()=>{if(inboxUser==target){addInboxBubble(target,'Voice message mil gaya 🎤👍',false);saveInbox(target,'Voice message mil gaya 🎤👍')}},1200);
+   setTimeout(()=>{if(inboxUser==target){addInboxBubble(target,'Voice message mil gaya 🎤👍',false);saveInbox(target,'Voice message mil gaya 🎤👍');addNotification('🎤 Voice message reply from '+target)}},1200);
   };
   inboxRecorder.start();
   $('inboxMicBtn').classList.add('rec');$('inboxMicBtn').textContent='⏹';
@@ -496,6 +581,7 @@ async function startCall(type){
   callSeconds=0;
   $('callInfo').textContent='✅ Connected with '+target+' • 00:00';
   addInboxBubble(target,'Assalam o Alaikum, awaz aa rahi hai? 📞',false);
+  addNotification('📞 Call connected with '+target);
   callTimer=setInterval(()=>{
    callSeconds++;
    let m=String(Math.floor(callSeconds/60)).padStart(2,'0'),s=String(callSeconds%60).padStart(2,'0');
@@ -525,9 +611,11 @@ function buyGift(name,price){
  myGifts[name]=(myGifts[name]||0)+1;
  localStorage.setItem('myGifts',JSON.stringify(myGifts));
  $('giftMsg').textContent='✅ '+name+' bought! Check My Gifts below and your Profile.';
+ addNotification('🎁 You bought '+name);
+ addXP(Math.floor(price/10),'gift');
  drawGifts();drawProfile();
 }
-function save(){$('coins').textContent=coins.toLocaleString();localStorage.setItem('coins',coins)}
+function save(){$('coins').textContent=coins.toLocaleString();localStorage.setItem('coins',coins);drawLevel()}
 function addCoins(n){coins+=n;save();alert('+'+n+' coins received 🪙')}
 function buyCoins(){addCoins(10000)}
 function go(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));$(id).classList.add('on');window.scrollTo(0,0)}
@@ -570,7 +658,8 @@ function drawProfile(){
  let walletTotal=wallet.host+wallet.state+wallet.country+wallet.game;
  let giftNames=Object.keys(myGifts);
  $('profileAbout').innerHTML=
-  '🏙️ Original City: <b>'+(user?esc(user.origCity||'-')+', '+byCode(user.orig)[1]:'-')+'</b><br>'
+  '⭐ Level: <b>'+levelOf()+'</b> • XP: <b>'+xp.toLocaleString()+'</b><br>'
+  +'🏙️ Original City: <b>'+(user?esc(user.origCity||'-')+', '+byCode(user.orig)[1]:'-')+'</b><br>'
   +'🏙️ Residency City: <b>'+(user?esc(user.resCity||'-')+', '+byCode(user.res)[1]:'-')+'</b><br>'
   +'🪙 Coins: <b>'+coins.toLocaleString()+'</b><br>'
   +'🎁 My Gifts: <b>'+(giftNames.length?giftNames.map(n=>n+' × '+myGifts[n]).join(', '):'No gift yet')+'</b><br>'
@@ -581,6 +670,7 @@ function drawProfile(){
   +'🛂 Visas: <b>'+visas.length+'</b>'+(visas.length?' ('+visas.map(c=>byCode(c)[1]).join(', ')+')':'')+'<br>'
   +'📱 Phone Code: <b>'+(user?byCode(user.phone)[4]+' '+byCode(user.phone)[1]:'-')+'</b>';
  $('myProfileVideos').innerHTML=mine.length?mine.map(v=>'<div class="vcard"><b>'+esc(v.countryName)+' Page</b><p>'+esc(v.caption)+'</p><video controls playsinline src="'+v.url+'"></video><p>❤️ '+v.likes+' &nbsp; 💬 '+v.comments.length+'</p></div>').join(''):'<div class="box">No video yet. Press Post Video above 🎬</div>';
+ drawLevel();
 }
 function openCountryVideos(code){go('videos');if($('videoCountry'))$('videoCountry').value=code;drawVideos()}
 function previewVideo(){let f=$('videoFile').files[0];if(!f)return;selectedVideoUrl=URL.createObjectURL(f);$('videoPreview').src=selectedVideoUrl;$('videoPreview').style.display='block';$('videoMsg').textContent='Video ready: '+f.name}
@@ -589,7 +679,10 @@ function postVideo(){
  let code=$('videoCountry').value||'pk',country=byCode(code),caption=$('videoCaption').value.trim()||'My video 🎬';
  myVideos.unshift({url:selectedVideoUrl,caption:caption,name:user?user.name:'Guest',country:code,countryName:country[1],sharedFrom:'',likes:0,comments:[]});
  selectedVideoUrl='';$('videoFile').value='';$('videoCaption').value='';$('videoPreview').removeAttribute('src');$('videoPreview').style.display='none';
- $('videoMsg').textContent='✅ Video posted on '+country[1]+' page only!';drawVideos();drawProfile();
+ $('videoMsg').textContent='✅ Video posted on '+country[1]+' page only!';
+ addNotification('🎬 Your video posted on '+country[1]+' page');
+ addXP(100,'video');
+ drawVideos();drawProfile();
 }
 function drawVideos(){
  let code=($('videoCountry')&&$('videoCountry').value)||'pk',country=byCode(code);
@@ -623,7 +716,7 @@ function drawShareList(i,q){
 }
 function likeVideo(i){myVideos[i].likes++;drawVideos();drawProfile()}
 function commentVideo(i){let c=prompt('Write comment');if(c){myVideos[i].comments.push((user?user.name:'Guest')+': '+c);drawVideos();drawProfile()}}
-function giftVideo(i){wallet.host+=70;wallet.state+=15;wallet.country+=8;wallet.game+=7;localStorage.setItem('wallet',JSON.stringify(wallet));drawWallet();drawProfile();alert('🎁 Rose gift sent on video!')}
+function giftVideo(i){wallet.host+=70;wallet.state+=15;wallet.country+=8;wallet.game+=7;localStorage.setItem('wallet',JSON.stringify(wallet));addNotification('🎁 Rose gift sent on video');addXP(10,'gift');drawWallet();drawProfile();alert('🎁 Rose gift sent on video!')}
 function shareTo(i,code){
  let target=byCode(code),v=myVideos[i];
  myVideos.unshift({url:v.url,caption:v.caption,name:v.name,country:target[0],countryName:target[1],sharedFrom:v.countryName,likes:v.likes,comments:v.comments.slice()});
@@ -644,14 +737,42 @@ function requestWithdraw(){
  if(!account){$('wdMsg').textContent='Write account number first';return}
  let need=amount*1000;['host','state','country','game'].forEach(k=>{let take=Math.min(wallet[k],need);wallet[k]-=take;need-=take});
  localStorage.setItem('wallet',JSON.stringify(wallet));withdraws.push([amount,method,account,'Pending']);localStorage.setItem('withdraws',JSON.stringify(withdraws));
- $('wdMsg').textContent='✅ Withdraw request sent to Owner. Status: Pending';drawWallet();drawProfile();
+ $('wdMsg').textContent='✅ Withdraw request sent to Owner. Status: Pending';addNotification('💸 Withdraw request sent: $'+amount);drawWallet();drawProfile();
 }
 function approveWithdraw(i){withdraws[i][3]='Approved';localStorage.setItem('withdraws',JSON.stringify(withdraws));drawWallet();alert('✔ Withdraw approved (test). Real money needs bank/payment system.')}
 function drawLiveArea(){stopLive();$('liveArea').innerHTML='<button class="livebtn" onclick="startLive()">🔴 Start Live - Become Host</button>'}
+function startPK(){
+ if(pkActive)return;
+ pkActive=true;pkMy=0;pkOpp=0;pkSeconds=30;
+ $('pkBox').style.display='block';
+ $('pkStartBtn').textContent='⚔️ PK Battle Running...';
+ $('pkMyScore').textContent='0';$('pkOppScore').textContent='0';
+ $('pkTime').textContent='⏰ 30 seconds';
+ $('pkMsg').textContent='Send gifts below. Gift points will add to your score.';
+ addBubble('System','⚔️ PK Battle started: You vs Sara',false);
+ pkTimer=setInterval(()=>{
+  pkSeconds--;
+  pkOpp+=Math.floor(Math.random()*300);
+  $('pkOppScore').textContent=pkOpp.toLocaleString();
+  $('pkTime').textContent='⏰ '+pkSeconds+' seconds';
+  if(pkSeconds<=0)endPK();
+ },1000);
+}
+function endPK(){
+ if(pkTimer){clearInterval(pkTimer);pkTimer=null}
+ pkActive=false;
+ let result=pkMy>pkOpp?'🏆 You WIN the PK Battle!':pkMy<pkOpp?'Sara wins the PK Battle':'🤝 PK Battle Draw';
+ $('pkMsg').textContent=result+' • You '+pkMy.toLocaleString()+' - Sara '+pkOpp.toLocaleString();
+ $('pkTime').textContent='⏰ Battle Finished';
+ $('pkStartBtn').textContent='⚔️ Start PK Battle vs Sara';
+ addBubble('System',result,false);
+ addNotification('⚔️ '+result);
+ if(pkMy>pkOpp)addXP(200,'pk');
+}
 function drawInviteList(){
  let names=['Ahmed','Sara','Ali','Fatima','Omar','Layla'];
  registeredUsers.forEach(u=>{if(!user||u.name!=user.name)names.push(u.name)});
- names=[...new Set(names)];
+ names=[...new Set(names)].filter(name=>!blockedUsers.includes(name));
  $('inviteList').innerHTML=names.map(name=>{
   let onCall=liveGuests.find(g=>g.name==name);
   return '<button class="callbtn" '+(onCall?'disabled style="background:#555"':'')+' onclick="inviteGuest(\''+name.replace(/'/g,'')+'\')">📞 '+(onCall?name+' on Call ✔':'Call '+name)+'</button>';
@@ -677,6 +798,7 @@ function inviteGuest(name){
   liveGuests.push({name:name,cam:true});
   $('inviteMsg').textContent='✅ '+name+' joined the call. Guest camera is ON.';
   addBubble('System','✅ '+name+' joined the call. Camera ON 📷',false);
+  addNotification('📞 '+name+' joined your Live call');
   drawGuests();drawInviteList();
  },2000);
 }
@@ -696,12 +818,15 @@ async function startLive(){
  viewers=12;
  liveGuests=[];
  $('liveBox').style.display='block';
+ $('pkBox').style.display='none';
+ $('pkStartBtn').textContent='⚔️ Start PK Battle vs Sara';
  $('liveArea').innerHTML='<button class="livebtn" onclick="stopLive();drawLiveArea()">⏹ End Live</button>';
  $('hostName').textContent='🎤 Host: '+(user?user.name:'Guest');
  $('liveInfo').textContent='👁️ '+viewers+' viewers • Host: '+(user?user.name:'Guest');
  $('inviteMsg').textContent='Host can invite another user. Guest camera will turn ON.';
  drawGuests();drawInviteList();
  addBubble('System','🔴 LIVE started in '+chatRoom+'. Host: '+(user?user.name:'Guest'),false);
+ addNotification('🔴 You started Live in '+chatRoom);
  try{
   liveStream=await navigator.mediaDevices.getUserMedia({video:true,audio:true});
   $('liveVideo').srcObject=liveStream;
@@ -714,6 +839,8 @@ async function startLive(){
 }
 function stopLive(){
  if(liveTimer){clearInterval(liveTimer);liveTimer=null}
+ if(pkTimer){clearInterval(pkTimer);pkTimer=null}
+ pkActive=false;
  if(liveStream){liveStream.getTracks().forEach(t=>t.stop());liveStream=null}
  liveGuests=[];
  let box=$('liveBox');if(box)box.style.display='none';
@@ -722,12 +849,16 @@ function stopLive(){
 function sendGift(gift,amount){
  wallet.host+=Math.floor(amount*70/100);wallet.state+=Math.floor(amount*15/100);wallet.country+=Math.floor(amount*8/100);
  wallet.game+=amount-Math.floor(amount*70/100)-Math.floor(amount*15/100)-Math.floor(amount*8/100);
- localStorage.setItem('wallet',JSON.stringify(wallet));drawProfile();
+ localStorage.setItem('wallet',JSON.stringify(wallet));
+ if(pkActive){pkMy+=amount;$('pkMyScore').textContent=pkMy.toLocaleString()}
+ addNotification('🎁 '+gift+' gift received in Live');
+ addXP(Math.floor(amount/10),'gift');
+ drawProfile();
  let names=['Ahmed 🇦🇪','Sara 🇮🇳','Ali 🇵🇰','Fatima 🇸🇦'],sender=names[Math.floor(Math.random()*names.length)];
  let d=document.createElement('div');d.className='bubble gift';d.innerHTML='<b>'+sender+'</b> sent '+gift+' 🎁 to Host';
  $('chatBox').appendChild(d);$('chatBox').scrollTop=$('chatBox').scrollHeight;
 }
-function welcomeGift(code,name){if(stamps.find(s=>s[0]==code))return;stamps.push([code,name,new Date().toLocaleDateString()]);localStorage.setItem('stamps',JSON.stringify(stamps));coins+=1000;save();showUser();alert('🎁 Welcome to '+name+'!\nWelcome Gift: +1000 coins\n🛂 Passport stamp done!')}
+function welcomeGift(code,name){if(stamps.find(s=>s[0]==code))return;stamps.push([code,name,new Date().toLocaleDateString()]);localStorage.setItem('stamps',JSON.stringify(stamps));coins+=1000;save();addNotification('🎁 Welcome gift +1000 coins from '+name);addXP(50,'welcome');showUser();alert('🎁 Welcome to '+name+'!\nWelcome Gift: +1000 coins\n🛂 Passport stamp done!')}
 function enterCountry(code,name){welcomeGift(code,name);if(STATES[code])openStates(code,name);else openChat(name,'home')}
 function buyVisa(code,name){
  if(user&&user.owner){alert('👑 '+name+' visa is FREE for Owner');enterCountry(code,name);return}
@@ -763,7 +894,7 @@ function drawStates(){
 function buyState(code,country,state,p){
  if(!user){$('welcome').style.display='flex';return}
  if(!user.owner){if(coins<p){alert('Not enough coins! '+state+' is '+p.toLocaleString()+' coins, you have '+coins.toLocaleString());return}coins-=p;save()}
- stateOwners[code+':'+state]=user.name;localStorage.setItem('stateOwners',JSON.stringify(stateOwners));alert('👑 You are now Owner of '+state+'!');openStates(code,country);drawProfile();
+ stateOwners[code+':'+state]=user.name;localStorage.setItem('stateOwners',JSON.stringify(stateOwners));addNotification('👑 You became Owner of '+state);addXP(500,'state');alert('👑 You are now Owner of '+state+'!');openStates(code,country);drawProfile();
 }
 function openChat(room,back){
  chatRoom=room;chatBack=back||'home';go('chatroom');$('chatTitle').textContent='💬 '+room+' Chat Room';drawLiveArea();$('chatBox').innerHTML='';
@@ -801,8 +932,8 @@ function draw(){
  });
  if(shown.length>60)$('list').innerHTML+='<div class="msg">Search a country name above to see more 🔍</div>';
 }
-function doSpin(){let i=0,t=setInterval(()=>{let c=countries[Math.floor(Math.random()*countries.length)];$('spinResult').innerHTML='<img src="https://flagcdn.com/w160/'+c[0]+'.png" width="80"><br>'+c[1];if(++i>14){clearInterval(t);coins+=500;save();$('spinMsg').textContent='+500 coins received 🪙';drawProfile()}},110)}
-function quiz(ok){if(ok){coins+=1000;save();$('quizMsg').textContent='Correct! 🎉 +1000 coins';drawProfile()}else $('quizMsg').textContent='Wrong, try again'}
+function doSpin(){let i=0,t=setInterval(()=>{let c=countries[Math.floor(Math.random()*countries.length)];$('spinResult').innerHTML='<img src="https://flagcdn.com/w160/'+c[0]+'.png" width="80"><br>'+c[1];if(++i>14){clearInterval(t);coins+=500;save();$('spinMsg').textContent='+500 coins received 🪙';addXP(20,'spin');drawProfile()}},110)}
+function quiz(ok){if(ok){coins+=1000;save();$('quizMsg').textContent='Correct! 🎉 +1000 coins';addXP(50,'quiz');drawProfile()}else $('quizMsg').textContent='Wrong, try again'}
 function fillSelects(){
  let oldVideo=$('videoCountry')?$('videoCountry').value:'';
  ['worig','wres','wphone','videoCountry'].forEach(id=>{if($(id))$(id).innerHTML=''});
@@ -838,7 +969,7 @@ function showUser(){
  +'<br>📱 Phone Code: <b>'+byCode(user.phone)[4]+' '+byCode(user.phone)[1]+'</b><div class="big">🛂 Passport Stamps ('+stamps.length+')</div>'
  +(stamps.length?stamps.map(s=>'<div class="stamp"><img src="https://flagcdn.com/w160/'+s[0]+'.png"> '+s[1]+' ✔ '+s[2]+'</div>').join(''):'No stamp yet. Enter a country!');
  $('myVisas').innerHTML=visas.length?visas.map(c=>'<img src="https://flagcdn.com/w160/'+c+'.png" width="42"> '+byCode(c)[1]+' 🛂').join('<br>'):'No visa yet';
- draw();drawWallet();drawVideos();drawProfile();drawGifts();drawInbox();
+ draw();drawWallet();drawVideos();drawProfile();drawGifts();drawInbox();drawLevel();
 }
 function saveUser(){
  user={name:$('wname').value.trim()||'Player',orig:$('worig').value,origCity:$('worigcity').value,res:$('wres').value,resCity:$('wrescity').value,phone:$('wphone').value};
@@ -849,6 +980,7 @@ function saveUser(){
  registeredUsers.push({name:user.name,username:profileData.username,orig:user.orig,origCity:user.origCity,res:user.res,resCity:user.resCity});
  localStorage.setItem('registeredUsers',JSON.stringify(registeredUsers));
  showUser();
+ addNotification('🌍 Welcome to The World Game, '+user.name);
  alert('✅ Sign Up Complete and Saved!\n👤 '+user.name+' (@'+profileData.username+')\n🏙️ '+user.origCity+', '+byCode(user.orig)[1]+'\n🏠 '+user.resCity+', '+byCode(user.res)[1]);
 }
 fetch('https://flagcdn.com/en/codes.json').then(r=>r.json()).then(data=>{
