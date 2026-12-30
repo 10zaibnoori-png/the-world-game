@@ -1,70 +1,110 @@
 <!DOCTYPE html>
-<html lang="ur">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>The World Game</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
-body{background:#000010;color:#fff;text-align:center;min-height:100vh;overflow-x:hidden;
-background-image:radial-gradient(2px 2px at 20px 30px,#fff,transparent),radial-gradient(2px 2px at 130px 80px,#fff,transparent),radial-gradient(1px 1px at 70px 150px,#fff,transparent),radial-gradient(2px 2px at 200px 50px,#ffe9a8,transparent),radial-gradient(1px 1px at 300px 120px,#fff,transparent),radial-gradient(2px 2px at 400px 200px,#fff,transparent),radial-gradient(1px 1px at 500px 40px,#fff,transparent),radial-gradient(2px 2px at 600px 160px,#a8d8ff,transparent);
-background-size:650px 300px}
-header{padding:18px;background:rgba(0,0,40,.7)}
-h1{font-size:34px;color:#ffd700;text-shadow:0 0 18px #ffd700}
-.top{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:12px}
-.pill{background:#16213e;border:1px solid #ffd700;color:#fff;padding:8px 16px;border-radius:25px;font-weight:bold}
-.owner{background:#ffd700;color:#000}
-.globe-wrap{display:flex;justify-content:center;margin:35px 0 10px}
-.globe{width:260px;height:260px;border-radius:50%;position:relative;
-background:url('https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/Equirectangular_projection_SW.jpg/640px-Equirectangular_projection_SW.jpg') repeat-x;
-background-size:auto 100%;animation:spin 18s linear infinite;
-box-shadow:inset -45px -20px 60px rgba(0,0,0,.85),inset 25px 15px 40px rgba(255,255,255,.25),0 0 55px rgba(50,140,255,.9)}
-@keyframes spin{from{background-position:0 0}to{background-position:-520px 0}}
-.country{font-size:26px;margin:15px 0 5px}
-.msg{color:#a8d8ff;min-height:24px;margin:8px}
-.btn{background:linear-gradient(#ffd700,#ff8c00);border:0;color:#000;font-size:19px;font-weight:bold;
-padding:14px 28px;border-radius:30px;margin:8px;cursor:pointer;box-shadow:0 0 18px rgba(255,180,0,.7)}
-.btn:active{transform:scale(.96)}
-.grid{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;padding:20px}
-.card{background:rgba(22,33,62,.92);border:1px solid #335;width:150px;padding:16px;border-radius:16px}
-.card .flag{font-size:42px}
-.card button{margin-top:10px;background:#00c853;color:#fff;border:0;padding:9px 18px;border-radius:20px;font-weight:bold;cursor:pointer}
-footer{color:#889;padding:20px}
+body{background:#050a1a;color:#fff;padding-bottom:80px}
+.wrap{max-width:560px;margin:auto;padding:18px}
+h1{font-size:28px;margin:8px 0 14px}
+.globe-box{display:flex;justify-content:center;margin:6px 0 18px}
+.globe{width:190px;height:190px;border-radius:50%;background-color:#1a5fb4;
+background-image:url('https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/textures/planets/earth_atmos_2048.jpg');
+background-repeat:repeat-x;background-size:auto 100%;animation:spin 16s linear infinite;
+box-shadow:inset -35px -15px 45px rgba(0,0,0,.85),inset 18px 12px 30px rgba(255,255,255,.25),0 0 45px rgba(50,140,255,.85)}
+@keyframes spin{from{background-position:0 0}to{background-position:-380px 0}}
+.bar{background:#10265c;border-radius:12px;padding:13px 16px;display:flex;justify-content:space-between;font-weight:bold;font-size:15px}
+.buy{width:100%;background:linear-gradient(#ffc400,#ff9d00);border:0;border-radius:12px;padding:16px;font-size:19px;font-weight:bold;color:#fff;margin:14px 0;cursor:pointer}
+.search{width:100%;padding:15px;border-radius:12px;border:0;font-size:16px;margin-bottom:16px}
+.card{background:linear-gradient(135deg,#0d2b6b,#081a44);border-radius:16px;padding:18px;margin-bottom:16px;display:flex;gap:16px;align-items:center}
+.card img{width:72px;height:50px;object-fit:cover;border-radius:8px}
+.card h3{font-size:21px;margin-bottom:4px}
+.card p{margin:3px 0;color:#dbe7ff}
+.price{color:#ffc400!important;font-weight:bold}
+.green{background:#00c853;color:#fff;border:0;padding:11px 18px;border-radius:10px;font-weight:bold;cursor:pointer;margin-left:auto;white-space:nowrap}
+.chat{background:#00b8c9;color:#fff;border:0;padding:9px 16px;border-radius:20px;font-weight:bold;cursor:pointer;margin-top:8px}
+nav{position:fixed;left:0;right:0;bottom:0;background:#071233;display:flex;justify-content:space-around;padding:13px 4px;border-top:1px solid #1c3a7a;z-index:9}
+nav button{background:none;border:0;color:#fff;font-size:14px;cursor:pointer}
+.page{display:none}.page.on{display:block}
+.box{background:#0d2b6b;border-radius:16px;padding:20px;text-align:center;margin-bottom:14px}
+.big{font-size:22px;font-weight:bold;margin:10px 0}
+.msg{color:#9fd8ff;min-height:24px;margin:10px}
 </style>
 </head>
 <body>
-<header>
-<h1>🌍 THE WORLD GAME 👑</h1>
-<div class="top">
-<span class="pill">🇵🇰 Pakistan</span>
-<span class="pill">اردو Urdu</span>
-<span class="pill owner">👑 Owner FREE</span>
-<span class="pill">🪙 <span id="coins">10000</span></span>
+<div class="wrap">
+<h1>🌐 The World Game</h1>
+
+<div class="globe-box"><div class="globe"></div></div>
+
+<div class="bar"><span>🪙 <span id="coins">10000</span></span><span>💵 $<span id="dollars">0</span></span><span>👑 Owner - All Free</span></div>
+<button class="buy" onclick="buyCoins()">🪙 Buy Coins</button>
+
+<div id="home" class="page on">
+<input class="search" id="search" placeholder="🔍 Search country" oninput="draw()">
+<div id="list"></div>
 </div>
-</header>
 
-<div class="globe-wrap"><div class="globe"></div></div>
-<div class="country" id="country">🇵🇰 Pakistan</div>
-<div class="msg" id="msg">Globe ghum raha hai, button dabao aur mulk chuno!</div>
+<div id="offers" class="page"><div class="box"><div class="big">🔥 Offers</div><p>Owner ke liye sab FREE hai 👑</p><button class="buy" onclick="addCoins(5000)">FREE 5000 Coins Lo</button></div></div>
 
-<button class="btn" onclick="spin()">🎡 Mulk Chuno</button>
-<button class="btn" onclick="earn()">🪙 Coins Lo +500</button>
+<div id="spin" class="page"><div class="box"><div class="big">🎡 Spin</div><div class="big" id="spinResult">?</div><div class="msg" id="spinMsg"></div><button class="buy" onclick="doSpin()">Spin Karo</button></div></div>
 
-<div class="grid" id="grid"></div>
-<footer>The World Game by QHA</footer>
+<div id="visa" class="page"><div class="box"><div class="big">🛂 Visa</div><p>Owner Visa: Sab mulkon ke liye FREE 👑</p><div class="msg" id="visaMsg"></div><button class="buy" onclick="visaMsg.textContent='Visa mil gaya! ✅ Sab mulk open hain'">Visa Lo FREE</button></div></div>
+
+<div id="quiz" class="page"><div class="box"><div class="big">🧠 Quiz</div><p>Pakistan ki language kya hai?</p><div class="msg" id="quizMsg"></div>
+<button class="chat" onclick="quiz(1)">Urdu</button> <button class="chat" onclick="quiz(0)">English</button> <button class="chat" onclick="quiz(0)">Pashto</button></div></div>
+</div>
+
+<nav>
+<button onclick="go('home')">🏠 Home</button>
+<button onclick="go('offers')">🔥 Offers</button>
+<button onclick="go('spin')">🎡 Spin</button>
+<button onclick="go('visa')">🛂 Visa</button>
+<button onclick="go('quiz')">🧠 Quiz</button>
+</nav>
 
 <script>
 let coins=+(localStorage.getItem('coins')||10000);
-const list=[['🇵🇰','Pakistan'],['🇦🇪','UAE Dubai'],['🇸🇦','Saudi Arabia'],['🇮🇳','India'],['🇬🇧','England'],['🇺🇸','America'],['🇹🇷','Turkey'],['🇨🇳','China']];
+const countries=[
+['pk','Pakistan','Urdu',0,'PKR',280],['af','Afghanistan','Pashto',3233,'AFN',70],
+['ae','UAE','Arabic',8500,'AED',3.67],['sa','Saudi Arabia','Arabic',9200,'SAR',3.75],
+['in','India','Hindi',6100,'INR',83],['bd','Bangladesh','Bengali',2900,'BDT',110],
+['gb','England','English',15000,'GBP',0.79],['us','America','English',20000,'USD',1],
+['ca','Canada','English',14000,'CAD',1.36],['tr','Turkey','Turkish',7800,'TRY',32],
+['cn','China','Chinese',16000,'CNY',7.2],['jp','Japan','Japanese',15500,'JPY',155],
+['au','Australia','English',13500,'AUD',1.5],['de','Germany','German',14500,'EUR',0.92],
+['fr','France','French',14800,'EUR',0.92],['it','Italy','Italian',13200,'EUR',0.92],
+['es','Spain','Spanish',12100,'EUR',0.92],['ru','Russia','Russian',9900,'RUB',90],
+['br','Brazil','Portuguese',8700,'BRL',5.1],['eg','Egypt','Arabic',4600,'EGP',48],
+['qa','Qatar','Arabic',11800,'QAR',3.64],['kw','Kuwait','Arabic',12500,'KWD',0.31],
+['my','Malaysia','Malay',6900,'MYR',4.7],['id','Indonesia','Indonesian',6400,'IDR',16000],
+['th','Thailand','Thai',7200,'THB',36],['sg','Singapore','English',15200,'SGD',1.35],
+['kr','South Korea','Korean',13800,'KRW',1360],['nz','New Zealand','English',12900,'NZD',1.64],
+['lk','Sri Lanka','Sinhala',3400,'LKR',300],['np','Nepal','Nepali',3100,'NPR',133]
+];
 const $=id=>document.getElementById(id);
-function show(){$('coins').textContent=coins;localStorage.setItem('coins',coins)}
-function pick(f,n){$('country').textContent=f+' '+n;$('msg').textContent='Tum ab '+n+' me ho! 🎉'}
-function spin(){let i=0;let t=setInterval(()=>{let c=list[Math.floor(Math.random()*list.length)];pick(c[0],c[1]);if(++i>14){clearInterval(t);coins+=100;show();$('msg').textContent+=' +100 coins mile 🪙'}},110)}
-function earn(){coins+=500;show();$('msg').textContent='+500 coins mil gaye 🪙 Owner FREE hai 👑'}
-list.forEach(c=>{let d=document.createElement('div');d.className='card';
-d.innerHTML='<div class="flag">'+c[0]+'</div><b>'+c[1]+'</b><br><button>Chuno FREE</button>';
-d.querySelector('button').onclick=()=>pick(c[0],c[1]);$('grid').appendChild(d)});
-show();
+function save(){$('coins').textContent=coins;localStorage.setItem('coins',coins)}
+function addCoins(n){coins+=n;save();alert('+'+n+' coins mil gaye 🪙')}
+function buyCoins(){addCoins(10000)}
+function go(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));$(id).classList.add('on');window.scrollTo(0,0)}
+function draw(){
+ let q=$('search').value.toLowerCase();$('list').innerHTML='';
+ countries.filter(c=>c[1].toLowerCase().includes(q)).forEach(c=>{
+  let d=document.createElement('div');d.className='card';
+  let right=c[0]=='pk'
+   ?'<div><p>Our Home</p><p>👑 Owner: FREE</p><button class="chat" onclick="alert(\'Pakistan Chat me welcome! 🇵🇰\')">💬 Enter Chat</button></div><button class="green">Not for Sale</button>'
+   :'<div><p class="price">Starting Price: $'+c[3].toLocaleString()+' = '+Math.round(c[3]*c[5]).toLocaleString()+' '+c[4]+'</p><button class="chat" onclick="alert(\''+c[1]+' Chat me welcome!\')">💬 Enter Chat</button></div><button class="green" onclick="alert(\'Owner ke liye FREE hai 👑\')">Buy FREE</button>';
+  d.innerHTML='<img src="https://flagcdn.com/w160/'+c[0]+'.png"><div><h3>'+c[1]+'</h3><p>Language: '+c[2]+'</p>'+right+'</div>';
+  $('list').appendChild(d);
+ });
+}
+function doSpin(){let i=0;let t=setInterval(()=>{let c=countries[Math.floor(Math.random()*countries.length)];
+ $('spinResult').innerHTML='<img src="https://flagcdn.com/w160/'+c[0]+'.png" width="80"><br>'+c[1];
+ if(++i>14){clearInterval(t);coins+=500;save();$('spinMsg').textContent='+500 coins mile 🪙'}},110)}
+function quiz(ok){if(ok){coins+=1000;save();$('quizMsg').textContent='Sahi jawab! 🎉 +1000 coins'}else $('quizMsg').textContent='Galat, phir try karo'}
+draw();save();
 </script>
 </body>
 </html>
