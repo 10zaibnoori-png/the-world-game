@@ -42,6 +42,10 @@ h1{font-size:28px;margin:8px 0 14px;text-align:center}
 .livebtn{width:100%;background:#d50000;border:0;border-radius:12px;padding:15px;font-size:18px;font-weight:bold;color:#fff;margin:10px 0;cursor:pointer}
 #liveBox{display:none;background:linear-gradient(135deg,#4a0000,#1a0033);border:2px solid #d50000;border-radius:16px;padding:16px;margin:10px 0;text-align:center}
 #liveVideo{width:100%;max-height:420px;border-radius:12px;background:#000;margin:10px 0;display:none}
+.guestgrid{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:12px 0}
+.guesttile{background:#081a44;border:2px solid #00e676;border-radius:16px;padding:14px;width:46%;min-width:150px}
+.guesttile .face{font-size:52px}
+.callbtn{background:#00c853;color:#fff;border:0;border-radius:20px;padding:11px 15px;font-size:15px;font-weight:bold;cursor:pointer;margin:6px 4px 0 0}
 .giftbtn{background:#10265c;color:#fff;border:2px solid #ffc400;border-radius:14px;padding:12px 10px;font-size:16px;font-weight:bold;cursor:pointer;margin:5px}
 .shopbtn{background:#0d2b6b;color:#fff;border:2px solid #ffc400;border-radius:16px;padding:16px 10px;font-size:17px;font-weight:bold;cursor:pointer;margin:6px;width:44%}
 .wrow{display:flex;justify-content:space-between;background:#081a44;border-radius:12px;padding:13px 16px;margin:8px 0;font-weight:bold;text-align:left}
@@ -150,17 +154,29 @@ nav button{background:none;border:0;color:#fff;font-size:11px;cursor:pointer}
 
 <div id="chatroom" class="page">
 <button class="back" onclick="stopLive();go(chatBack)">⬅ Back</button><div class="big" id="chatTitle">💬 Chat Room</div>
-<p class="msg">🔴 Anyone can go Live here. No host job needed.</p>
+<p class="msg">🔴 Anyone can go Live. Who goes Live becomes the Host.</p>
 <div id="liveArea"></div>
-<div id="liveBox"><div class="big">🔴 LIVE</div><video id="liveVideo" autoplay playsinline muted></video><p id="liveInfo">👁️ 0 viewers</p><p class="msg" id="cameraMsg">🎁 Send a test gift</p>
-<button class="giftbtn" onclick="sendGift('🌹 Rose',100)">🌹 Rose</button><button class="giftbtn" onclick="sendGift('🚗 Car',1000)">🚗 Car</button><button class="giftbtn" onclick="sendGift('👑 Crown',10000)">👑 Crown</button></div>
+<div id="liveBox">
+<div class="big">🔴 LIVE</div>
+<p class="msg" id="hostName">Host: Guest</p>
+<video id="liveVideo" autoplay playsinline muted></video>
+<p id="liveInfo">👁️ 0 viewers</p>
+<p class="msg" id="cameraMsg">🎁 Send a test gift</p>
+<div class="big">📞 Guests on Call</div>
+<div class="guestgrid" id="guestGrid"><p class="msg">No guest on call yet</p></div>
+<div class="big">📞 Invite Guest on Call</div>
+<p class="msg" id="inviteMsg">Host can invite another user. Guest camera will turn ON.</p>
+<div id="inviteList"></div>
+<p class="msg">🎁 Gifts: 70% to Host, 15% State Owner, 8% Country Owner, 7% Game Owner</p>
+<button class="giftbtn" onclick="sendGift('🌹 Rose',100)">🌹 Rose</button><button class="giftbtn" onclick="sendGift('🚗 Car',1000)">🚗 Car</button><button class="giftbtn" onclick="sendGift('👑 Crown',10000)">👑 Crown</button>
+</div>
 <p class="msg">Write in any language. Text and voice both work.</p><div id="chatBox"></div>
 <div class="chatbar"><button id="micBtn" onclick="toggleVoice()">🎤</button><input id="chatInput" placeholder="Write a message..." onkeydown="if(event.key=='Enter')sendMsg()"><button id="sendBtn" onclick="sendMsg()">➤</button></div>
 <div class="msg" id="voiceMsg"></div>
 </div>
 
 <div id="wallet" class="page"><div class="big">👛 My Wallet (Private)</div><p class="msg">Only you can see this. Rate: 10,000 gift coins = $10</p>
-<div class="box"><div class="wrow"><span>🔴 Live earnings</span><span id="wHost">0</span></div><div class="wrow"><span>👑 State Owner</span><span id="wState">0</span></div><div class="wrow"><span>🌍 Country Owner</span><span id="wCountry">0</span></div><div class="wrow"><span>🎮 Game Owner</span><span id="wGame">0</span></div><div class="wrow"><span>💰 Total gift coins</span><span id="wTotal">0</span></div><div class="big" id="wDollars">$0</div></div>
+<div class="box"><div class="wrow"><span>🎤 Host earnings</span><span id="wHost">0</span></div><div class="wrow"><span>👑 State Owner</span><span id="wState">0</span></div><div class="wrow"><span>🌍 Country Owner</span><span id="wCountry">0</span></div><div class="wrow"><span>🎮 Game Owner</span><span id="wGame">0</span></div><div class="wrow"><span>💰 Total gift coins</span><span id="wTotal">0</span></div><div class="big" id="wDollars">$0</div></div>
 <div class="box wbox2"><div class="big">💸 Withdraw (Test)</div><p>Minimum withdraw: $10</p><label>Amount in $</label><input id="wdAmount" type="number" value="10"><label>Method</label><select id="wdMethod"><option>Easypaisa</option><option>JazzCash</option><option>Bank</option><option>PayPal</option></select><label>Account number / ID</label><input id="wdAccount" placeholder="Write account number"><button class="buy" onclick="requestWithdraw()">💸 Request Withdraw</button><div class="msg" id="wdMsg"></div></div>
 <div class="box"><div class="big">📋 Withdraw Requests</div><div id="wdList">No request yet</div></div></div>
 
@@ -238,7 +254,7 @@ let profileData=JSON.parse(localStorage.getItem('profileData')||'{"username":"",
 let registeredUsers=JSON.parse(localStorage.getItem('registeredUsers')||'[]');
 let followingList=JSON.parse(localStorage.getItem('followingList')||'[]');
 let myGifts=JSON.parse(localStorage.getItem('myGifts')||'{}');
-let myVideos=[],selectedVideoUrl='',chatRoom='',chatBack='home',recorder=null,voiceChunks=[],liveTimer=null,viewers=0,currentStateCode='',currentStateCountry='',liveStream=null,lastCity=null;
+let myVideos=[],selectedVideoUrl='',chatRoom='',chatBack='home',recorder=null,voiceChunks=[],liveTimer=null,viewers=0,currentStateCode='',currentStateCountry='',liveStream=null,lastCity=null,liveGuests=[];
 const GIFTS=[['🌹 Rose',100],['🍫 Chocolate',300],['🎂 Cake',500],['🚗 Car',1000],['🏍️ Bike',2000],['✈️ Plane',5000],['👑 Crown',10000],['💎 Diamond',20000],['🏰 Castle',50000],['🚀 Rocket',100000]];
 const INFO={pk:['Urdu','+92'],af:['Pashto','+93'],ae:['Arabic','+971'],sa:['Arabic','+966'],in:['Hindi','+91'],gb:['English','+44'],us:['English','+1'],au:['English','+61'],ca:['English','+1'],bd:['Bengali','+880'],cn:['Chinese','+86'],jp:['Japanese','+81'],de:['German','+49'],fr:['French','+33'],qa:['Arabic','+974'],kw:['Arabic','+965'],om:['Arabic','+968'],tr:['Turkish','+90'],ir:['Persian','+98'],iq:['Arabic','+964'],eg:['Arabic','+20'],np:['Nepali','+977'],lk:['Sinhala','+94'],my:['Malay','+60'],id:['Indonesian','+62'],th:['Thai','+66'],kr:['Korean','+82'],ru:['Russian','+7'],it:['Italian','+39'],es:['Spanish','+34'],pt:['Portuguese','+351'],nl:['Dutch','+31'],ch:['German','+41'],se:['Swedish','+46'],no:['Norwegian','+47'],dk:['Danish','+45'],nz:['English','+64'],sg:['English','+65']};
 let countries=[['pk','Pakistan','Urdu',0,'+92'],['af','Afghanistan','Pashto',0,'+93'],['ae','United Arab Emirates','Arabic',0,'+971'],['sa','Saudi Arabia','Arabic',0,'+966'],['in','India','Hindi',0,'+91'],['gb','United Kingdom','English',0,'+44'],['us','United States','English',0,'+1'],['au','Australia','English',0,'+61']];
@@ -498,26 +514,75 @@ function requestWithdraw(){
  $('wdMsg').textContent='✅ Withdraw request sent to Owner. Status: Pending';drawWallet();drawProfile();
 }
 function approveWithdraw(i){withdraws[i][3]='Approved';localStorage.setItem('withdraws',JSON.stringify(withdraws));drawWallet();alert('✔ Withdraw approved (test). Real money needs bank/payment system.')}
-function drawLiveArea(){stopLive();$('liveArea').innerHTML='<button class="livebtn" onclick="startLive()">🔴 Start Live with Camera</button>'}
+function drawLiveArea(){stopLive();$('liveArea').innerHTML='<button class="livebtn" onclick="startLive()">🔴 Start Live - Become Host</button>'}
+function drawInviteList(){
+ let names=['Ahmed','Sara','Ali','Fatima','Omar','Layla'];
+ registeredUsers.forEach(u=>{if(!user||u.name!=user.name)names.push(u.name)});
+ names=[...new Set(names)];
+ $('inviteList').innerHTML=names.map(name=>{
+  let onCall=liveGuests.find(g=>g.name==name);
+  return '<button class="callbtn" '+(onCall?'disabled style="background:#555"':'')+' onclick="inviteGuest(\''+name.replace(/'/g,'')+'\')">📞 '+(onCall?name+' on Call ✔':'Call '+name)+'</button>';
+ }).join('');
+}
+function drawGuests(){
+ if(!liveGuests.length){$('guestGrid').innerHTML='<p class="msg">No guest on call yet</p>';return}
+ $('guestGrid').innerHTML=liveGuests.map((g,i)=>
+  '<div class="guesttile"><div class="face">'+(g.cam?'😊':'🚫')+'</div>'
+  +'<p><b>'+esc(g.name)+'</b></p>'
+  +'<p>'+(g.cam?'📷 Guest Camera ON 🔴':'📷 Guest Camera OFF')+'</p>'
+  +'<button class="vbtn" onclick="toggleGuestCam('+i+')">'+(g.cam?'Camera OFF':'Camera ON')+'</button>'
+  +'<button class="vbtn" onclick="removeGuest('+i+')">Remove</button></div>'
+ ).join('');
+}
+function inviteGuest(name){
+ if(liveGuests.find(g=>g.name==name))return;
+ if(liveGuests.length>=4){$('inviteMsg').textContent='Call is full. Maximum 4 guests.';return}
+ $('inviteMsg').textContent='📞 Calling '+name+'...';
+ addBubble('System','📞 Host invited '+name+' on call',false);
+ setTimeout(()=>{
+  if(!$('liveBox')||$('liveBox').style.display=='none')return;
+  liveGuests.push({name:name,cam:true});
+  $('inviteMsg').textContent='✅ '+name+' joined the call. Guest camera is ON.';
+  addBubble('System','✅ '+name+' joined the call. Camera ON 📷',false);
+  drawGuests();drawInviteList();
+ },2000);
+}
+function toggleGuestCam(i){
+ liveGuests[i].cam=!liveGuests[i].cam;
+ addBubble('System','📷 '+liveGuests[i].name+' camera '+(liveGuests[i].cam?'ON':'OFF'),false);
+ drawGuests();
+}
+function removeGuest(i){
+ let name=liveGuests[i].name;
+ liveGuests.splice(i,1);
+ $('inviteMsg').textContent=name+' removed from call.';
+ addBubble('System','📞 '+name+' left the call',false);
+ drawGuests();drawInviteList();
+}
 async function startLive(){
  viewers=12;
+ liveGuests=[];
  $('liveBox').style.display='block';
  $('liveArea').innerHTML='<button class="livebtn" onclick="stopLive();drawLiveArea()">⏹ End Live</button>';
- $('liveInfo').textContent='👁️ '+viewers+' viewers • Live by: '+(user?user.name:'Guest');
- addBubble('System','🔴 LIVE started in '+chatRoom+' by '+(user?user.name:'Guest')+'!',false);
+ $('hostName').textContent='🎤 Host: '+(user?user.name:'Guest');
+ $('liveInfo').textContent='👁️ '+viewers+' viewers • Host: '+(user?user.name:'Guest');
+ $('inviteMsg').textContent='Host can invite another user. Guest camera will turn ON.';
+ drawGuests();drawInviteList();
+ addBubble('System','🔴 LIVE started in '+chatRoom+'. Host: '+(user?user.name:'Guest'),false);
  try{
   liveStream=await navigator.mediaDevices.getUserMedia({video:true,audio:true});
   $('liveVideo').srcObject=liveStream;
   $('liveVideo').style.display='block';
-  $('cameraMsg').textContent='📷 Camera is ON. Send a test gift below.';
+  $('cameraMsg').textContent='📷 Host camera is ON. Invite a guest on call below.';
  }catch(e){
   $('cameraMsg').textContent='📷 Camera is blocked. Press Allow for camera and microphone, then start Live again.';
  }
- liveTimer=setInterval(()=>{viewers+=Math.floor(Math.random()*15)+1;$('liveInfo').textContent='👁️ '+viewers+' viewers • Live by: '+(user?user.name:'Guest')},2000);
+ liveTimer=setInterval(()=>{viewers+=Math.floor(Math.random()*15)+1;$('liveInfo').textContent='👁️ '+viewers+' viewers • Host: '+(user?user.name:'Guest')},2000);
 }
 function stopLive(){
  if(liveTimer){clearInterval(liveTimer);liveTimer=null}
  if(liveStream){liveStream.getTracks().forEach(t=>t.stop());liveStream=null}
+ liveGuests=[];
  let box=$('liveBox');if(box)box.style.display='none';
  let video=$('liveVideo');if(video){video.srcObject=null;video.style.display='none'}
 }
@@ -526,7 +591,7 @@ function sendGift(gift,amount){
  wallet.game+=amount-Math.floor(amount*70/100)-Math.floor(amount*15/100)-Math.floor(amount*8/100);
  localStorage.setItem('wallet',JSON.stringify(wallet));drawProfile();
  let names=['Ahmed 🇦🇪','Sara 🇮🇳','Ali 🇵🇰','Fatima 🇸🇦'],sender=names[Math.floor(Math.random()*names.length)];
- let d=document.createElement('div');d.className='bubble gift';d.innerHTML='<b>'+sender+'</b> sent '+gift+' 🎁';
+ let d=document.createElement('div');d.className='bubble gift';d.innerHTML='<b>'+sender+'</b> sent '+gift+' 🎁 to Host';
  $('chatBox').appendChild(d);$('chatBox').scrollTop=$('chatBox').scrollHeight;
 }
 function welcomeGift(code,name){if(stamps.find(s=>s[0]==code))return;stamps.push([code,name,new Date().toLocaleDateString()]);localStorage.setItem('stamps',JSON.stringify(stamps));coins+=1000;save();showUser();alert('🎁 Welcome to '+name+'!\nWelcome Gift: +1000 coins\n🛂 Passport stamp done!')}
@@ -569,7 +634,7 @@ function buyState(code,country,state,p){
 }
 function openChat(room,back){
  chatRoom=room;chatBack=back||'home';go('chatroom');$('chatTitle').textContent='💬 '+room+' Chat Room';drawLiveArea();$('chatBox').innerHTML='';
- addBubble('System','Welcome to '+room+'! Anyone can go Live here 🔴',false);
+ addBubble('System','Welcome to '+room+'! Anyone can go Live and become Host 🔴',false);
  let saved=JSON.parse(localStorage.getItem('chat:'+room)||'[]');saved.forEach(m=>addBubble(m[0],m[1],m[0]==(user&&user.name)));$('chatBox').scrollTop=$('chatBox').scrollHeight;
 }
 function addBubble(name,text,me){let d=document.createElement('div');d.className='bubble'+(me?' me':'');d.innerHTML='<b>'+esc(name)+'</b><br>'+esc(text);$('chatBox').appendChild(d);$('chatBox').scrollTop=$('chatBox').scrollHeight}
