@@ -989,5 +989,34 @@ fetch('https://flagcdn.com/en/codes.json').then(r=>r.json()).then(data=>{
 }).catch(()=>{fillSelects();draw();showUser()});
 fillSelects();draw();save();showUser();
 </script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyDsvsQd-oH4uRqH6vJrcvfXuGGwB25F-zk",
+  authDomain: "the-world-game-694ba.firebaseapp.com",
+  projectId: "the-world-game-694ba",
+  storageBucket: "the-world-game-694ba.firebasestorage.app",
+  messagingSenderId: "218609654236",
+  appId: "1:218609654236:web:0ae9cb4380ed1ba0241719",
+  measurementId: "G-ZJ7M312VZ2"
+};
+firebase.initializeApp(firebaseConfig);
+window.fbAuth = firebase.auth();
+window.fbDb = firebase.firestore();
+console.log("Firebase connected:", firebase.app().options.projectId);
+const oldSaveUser = saveUser;
+saveUser = async function(){
+  oldSaveUser();
+  try{
+    const u = JSON.parse(localStorage.getItem('user') || '{}');
+    if(!u.name) return;
+    const cred = fbAuth.currentUser ? {user: fbAuth.currentUser} : await fbAuth.signInAnonymously();
+    await fbDb.collection('users').doc(cred.user.uid).set({...u, uid: cred.user.uid, updatedAt: firebase.firestore.FieldValue.serverTimestamp()}, {merge:true});
+    console.log('Saved to Firebase:', cred.user.uid);
+  }catch(e){ console.error('Firebase save error', e); }
+};
+</script>
 </body>
 </html>
