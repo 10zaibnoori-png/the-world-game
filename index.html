@@ -981,7 +981,7 @@ function saveUser(){
  localStorage.setItem('registeredUsers',JSON.stringify(registeredUsers));
  showUser();
  addNotification('🌍 Welcome to The World Game, '+user.name);
- alert('✅ Sign Up Complete and Saved!\n👤 '+user.name+' (@'+profileData.username+')\n🏙️ '+user.origCity+', '+byCode(user.orig)[1]+'\n🏠 '+user.resCity+', '+byCode(user.res)[1]);
+ 
 }
 fetch('https://flagcdn.com/en/codes.json').then(r=>r.json()).then(data=>{
  countries=Object.keys(data).filter(code=>code.length==2).map(code=>[code,data[code],INFO[code]?INFO[code][0]:'English',0,INFO[code]?INFO[code][1]:'+']).sort((a,b)=>a[1].localeCompare(b[1]));
