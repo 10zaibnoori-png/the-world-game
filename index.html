@@ -1016,7 +1016,7 @@ saveUser = async function(){
     await fbDb.collection('users').doc(cred.user.uid).set({...u,coins:+(localStorage.getItem('coins')||0), money:+(localStorage.getItem('money')||0), uid: cred.user.uid, updatedAt: firebase.firestore.FieldValue.serverTimestamp()}, {merge:true});
     console.log('Saved to Firebase:', cred.user.uid);
   }catch(e){ console.error('Firebase save error', e); }
-setTimeout(saveUser,3000); setInterval(saveUser,15000);
+};setTimeout(saveUser,3000); setInterval(saveUser,15000);
 </script>
 </body>
 </html>
