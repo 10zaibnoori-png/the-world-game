@@ -1013,10 +1013,10 @@ saveUser = async function(){
     const u = JSON.parse(localStorage.getItem('user') || '{}');
     if(!u.name) return;
     const cred = fbAuth.currentUser ? {user: fbAuth.currentUser} : await fbAuth.signInAnonymously();
-    await fbDb.collection('users').doc(cred.user.uid).set({...u, uid: cred.user.uid, updatedAt: firebase.firestore.FieldValue.serverTimestamp()}, {merge:true});
+    await fbDb.collection('users').doc(cred.user.uid).set({...u,coins:+(localStorage.getItem('coins')||0), money:+(localStorage.getItem('money')||0), uid: cred.user.uid, updatedAt: firebase.firestore.FieldValue.serverTimestamp()}, {merge:true});
     console.log('Saved to Firebase:', cred.user.uid);
   }catch(e){ console.error('Firebase save error', e); }
-};
+setTimeout(saveUser,3000); setInterval(saveUser,15000);
 </script>
 </body>
 </html>
